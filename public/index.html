@@ -3,35 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>MiniMax Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,200..700,0..1,-50..200&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+  <div class="app-bg" aria-hidden="true"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="topbar">
+    <div class="topbar__left">
+      <div class="topbar__brand">
+        <span class="material-symbols-outlined">task_alt</span>
+        <span>MiniMax</span>
+        <span class="topbar__brand-tag">Tasks</span>
       </div>
-    </form>
+      <nav class="topbar__nav" aria-label="Primary">
+        <a class="topbar__nav-link is-active" data-view="focus" href="#">Focus</a>
+        <a class="topbar__nav-link" data-view="today" href="#">Today</a>
+        <a class="topbar__nav-link" data-view="calendar" href="#">Calendar</a>
+      </nav>
+    </div>
+    <div class="topbar__right">
+      <div class="topbar__search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          id="search"
+          type="text"
+          placeholder="Search tasks..."
+          aria-label="Search tasks"
+          autocomplete="off"
+        />
+      </div>
+      <button class="topbar__icon-btn" type="button" title="Notifications" aria-label="Notifications">
+        <span class="material-symbols-outlined">notifications</span>
+      </button>
+      <button class="topbar__icon-btn" type="button" title="Settings" aria-label="Settings">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
+      <div class="topbar__avatar" aria-hidden="true">M</div>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar__workspace">
+      <h2>Workspace</h2>
+      <p>MiniMax Dashboard</p>
+    </div>
+    <div class="sidebar__group" id="sidebar-primary">
+      <a class="sidebar__item is-active" data-filter="all" href="#">
+        <span class="material-symbols-outlined">list_alt</span>
+        <span>All Tasks</span>
+        <span class="badge" data-count="all">0</span>
+      </a>
+      <a class="sidebar__item" data-filter="important" href="#">
+        <span class="material-symbols-outlined">star</span>
+        <span>Important</span>
+        <span class="badge" data-count="important">0</span>
+      </a>
+      <a class="sidebar__item" data-filter="today" href="#">
+        <span class="material-symbols-outlined">event</span>
+        <span>Today</span>
+        <span class="badge" data-count="today">0</span>
+      </a>
+      <a class="sidebar__item" data-filter="assigned" href="#">
+        <span class="material-symbols-outlined">person</span>
+        <span>Assigned</span>
+        <span class="badge" data-count="assigned">0</span>
+      </a>
+      <a class="sidebar__item" data-filter="completed" href="#">
+        <span class="material-symbols-outlined">task_alt</span>
+        <span>Completed</span>
+        <span class="badge" data-count="completed">0</span>
+      </a>
+    </div>
+    <div class="sidebar__footer">
+      <a class="sidebar__item" data-filter="archive" href="#">
+        <span class="material-symbols-outlined">archive</span>
+        <span>Archive</span>
+      </a>
+      <a class="sidebar__item" data-filter="trash" href="#">
+        <span class="material-symbols-outlined">delete</span>
+        <span>Trash</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main__inner">
+      <section class="head">
+        <div>
+          <h1 id="head-title">Daily Focus</h1>
+          <p class="head__sub" id="head-sub">Organize your executive workflow with precision.</p>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__value" id="stat-pending">0</span>
+            <span class="stat__label">Pending</span>
+          </div>
+          <div class="stat">
+            <span class="stat__value stat__value--done" id="stat-done">0</span>
+            <span class="stat__label">Completed</span>
+          </div>
+        </div>
+      </section>
+
+      <form id="task-form" class="form-card" autocomplete="off">
+        <div class="form-grid">
+          <div class="field field--title">
+            <label for="title">Task Title</label>
+            <input type="text" id="title" placeholder="What needs to be done?" required />
+          </div>
+          <div class="field field--prio">
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field field--cat">
+            <label for="category_id">Category</label>
+            <select id="category_id">
+              <option value="">No category</option>
+            </select>
+          </div>
+          <div class="field field--date">
+            <label for="due_date">Due Date</label>
+            <input type="date" id="due_date" />
+          </div>
+          <div class="field field--desc">
+            <label for="description">Description (Optional)</label>
+            <textarea id="description" placeholder="Add additional details..." rows="1"></textarea>
+          </div>
+          <div class="field field--submit">
+            <button type="submit" class="btn-primary" id="submit-btn">
+              <span class="material-symbols-outlined">add_circle</span>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <section class="tasks" id="task-list" aria-live="polite"></section>
+
+      <div class="hint">
+        <kbd id="new-task-hint" title="Focus the new task form">
+          <span class="material-symbols-outlined">keyboard_command_key</span>
+          <span>+</span>
+          <span>N</span>
+          <span style="margin-left:6px">to create a new task</span>
+        </kbd>
+      </div>
+    </div>
   </main>
 
   <script src="app.js"></script>
