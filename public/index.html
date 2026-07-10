@@ -3,35 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>Mi To-Do List - Qwen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+  <div class="bg-image"></div>
+  <div class="bg-glow bg-glow-tl"></div>
+  <div class="bg-glow bg-glow-br"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="top-nav">
+    <div class="top-nav-left">
+      <span class="brand">TaskExecutive</span>
+      <nav class="top-nav-links">
+        <a href="#" class="nav-link active" data-filter="focus">Focus</a>
+        <a href="#" class="nav-link" data-filter="today">Today</a>
+        <a href="#" class="nav-link" data-filter="all">All</a>
+      </nav>
+    </div>
+    <div class="top-nav-right">
+      <div class="search-wrapper">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="text" id="search-input" placeholder="Search tasks..." />
       </div>
-    </form>
+      <button class="icon-btn" id="btn-notifications">
+        <span class="material-symbols-outlined">notifications</span>
+      </button>
+      <button class="icon-btn" id="btn-settings">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Workspace</h2>
+      <p>Executive Suite</p>
+    </div>
+    <div class="sidebar-nav">
+      <a href="#" class="sidebar-link active" data-sidebar="all">
+        <span class="material-symbols-outlined">list_alt</span>
+        <span>All Tasks</span>
+      </a>
+      <a href="#" class="sidebar-link" data-sidebar="important">
+        <span class="material-symbols-outlined">star</span>
+        <span>Important</span>
+      </a>
+      <a href="#" class="sidebar-link" data-sidebar="planned">
+        <span class="material-symbols-outlined">event</span>
+        <span>Planned</span>
+      </a>
+      <a href="#" class="sidebar-link" data-sidebar="completed">
+        <span class="material-symbols-outlined">task_alt</span>
+        <span>Completed</span>
+      </a>
+    </div>
+    <div class="sidebar-bottom">
+      <a href="#" class="sidebar-link" data-sidebar="archive">
+        <span class="material-symbols-outlined">archive</span>
+        <span>Archive</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <div>
+          <h1 class="greeting-title" id="greeting-title">Daily Focus</h1>
+          <p class="greeting-sub" id="greeting-sub">Organize your executive workflow with precision.</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-number" id="stat-pending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number stat-number-done" id="stat-done">0</span>
+            <span class="stat-label">Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="task-form" class="task-form-section">
+        <div class="form-grid">
+          <div class="form-field form-field-title">
+            <label>Task Title</label>
+            <input type="text" id="title" placeholder="What needs to be done?" required />
+          </div>
+          <div class="form-field">
+            <label>Priority</label>
+            <select id="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Category</label>
+            <select id="category_id"></select>
+          </div>
+          <div class="form-field">
+            <label>Due Date</label>
+            <input type="date" id="due_date" />
+          </div>
+          <div class="form-field form-field-desc">
+            <label>Description (Optional)</label>
+            <input type="text" id="description" placeholder="Add additional details..." />
+          </div>
+          <div class="form-field form-field-btn">
+            <button type="submit" id="submit-btn">
+              <span class="material-symbols-outlined">add_circle</span>
+              Add
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <section id="task-list" class="task-list-section"></section>
+
+      <div class="footer-hint">
+        <span class="material-symbols-outlined">keyboard_command_key</span>
+        Click on a task to manage it
+      </div>
+    </div>
   </main>
 
   <script src="app.js"></script>
