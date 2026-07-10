@@ -3,35 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>To-Do List - GLM5.2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "inverse-primary": "#adc6ff",
+            "primary": "#0058bc",
+            "primary-container": "#0070eb",
+            "on-primary-fixed": "#001a41",
+            "on-primary-fixed-variant": "#004493",
+            "surface-container-highest": "#e4e2e4",
+            "background": "#fcf8fb",
+            "surface-container-lowest": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#45474b",
+            "surface-tint": "#005bc1",
+            "outline": "#717786",
+            "secondary-container": "#e0dfe4",
+            "tertiary-fixed-dim": "#c6c6cb",
+            "on-secondary-fixed-variant": "#46464b",
+            "secondary-fixed": "#e3e2e7",
+            "primary-fixed-dim": "#adc6ff",
+            "surface-container-high": "#eae7ea",
+            "surface-dim": "#dcd9dc",
+            "secondary-fixed-dim": "#c6c6cb",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#fdfcff",
+            "outline-variant": "#c1c6d7",
+            "on-secondary-fixed": "#1a1b1f",
+            "surface-container-low": "#f6f3f5",
+            "on-error": "#ffffff",
+            "on-background": "#1b1b1d",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff",
+            "inverse-on-surface": "#f3f0f2",
+            "tertiary": "#5a5c60",
+            "tertiary-container": "#737479",
+            "inverse-surface": "#303032",
+            "tertiary-fixed": "#e2e2e7",
+            "surface-variant": "#e4e2e4",
+            "secondary": "#5d5e63",
+            "on-surface-variant": "#414755",
+            "primary-fixed": "#d8e2ff",
+            "surface-bright": "#fcf8fb",
+            "on-tertiary-fixed": "#1a1c1f",
+            "on-surface": "#1b1b1d",
+            "on-primary-container": "#fefcff",
+            "surface-container": "#f0edef",
+            "surface": "#fcf8fb"
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+          fontFamily: { "sans": ["Inter", "sans-serif"] },
+          fontSize: {
+            "body-md": ["15px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg": ["34px", { "lineHeight": "41px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+<body class="bg-surface text-on-surface h-screen w-screen overflow-hidden">
+  <div class="fixed inset-0 z-0 bg-cover bg-center" style="background-image: url('/background.png');"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface/70 backdrop-blur-xl border-b border-white/20 shadow-sm">
+    <div class="flex items-center gap-4 md:gap-8">
+      <span class="text-xl font-bold text-primary whitespace-nowrap">To-Do List <span class="text-secondary text-xs font-semibold align-middle">GLM5.2</span></span>
+      <nav class="hidden md:flex gap-6">
+        <a class="text-primary border-b-2 border-primary pb-1 text-label-sm font-medium cursor-pointer" data-filter="all">Focus</a>
+        <a class="text-on-surface-variant hover:text-primary text-label-sm font-medium transition-colors cursor-pointer" data-filter="pending">Pending</a>
+        <a class="text-on-surface-variant hover:text-primary text-label-sm font-medium transition-colors cursor-pointer" data-filter="completed">Completed</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="relative group">
+        <input id="search" class="bg-white/10 border-none rounded-full px-4 py-1.5 text-sm focus:ring-1 focus:ring-primary w-40 md:w-56 transition-all placeholder:text-outline-variant" placeholder="Search tasks..." type="text" />
       </div>
-    </form>
+      <button class="p-2 rounded-full hover:bg-white/10 transition-colors" title="Notifications">
+        <span class="material-symbols-outlined text-primary">notifications</span>
+      </button>
+      <button class="p-2 rounded-full hover:bg-white/10 transition-colors" title="Settings">
+        <span class="material-symbols-outlined text-primary">settings</span>
+      </button>
+      <div class="w-9 h-9 rounded-full overflow-hidden border border-white/20 flex items-center justify-center bg-primary-container">
+        <span class="material-symbols-outlined text-white">account_circle</span>
+      </div>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="hidden md:flex fixed left-0 top-16 h-[calc(100vh-64px)] w-60 p-4 flex-col gap-2 bg-surface-container-low/60 backdrop-blur-2xl border-r border-white/20 z-40">
+    <div class="px-3 py-4">
+      <h2 class="text-body-lg font-semibold text-on-surface">Workspace</h2>
+      <p class="text-label-sm text-secondary opacity-70">Executive Suite</p>
+    </div>
+    <div class="flex flex-col gap-1" id="nav-links">
+      <a class="bg-primary/10 text-primary font-bold rounded-xl px-3 py-2.5 flex items-center gap-3 transition-transform active:scale-95 cursor-pointer" data-filter="all">
+        <span class="material-symbols-outlined">list_alt</span>
+        <span class="text-body-md">All Tasks</span>
+      </a>
+      <a class="text-secondary hover:bg-white/10 rounded-xl px-3 py-2.5 flex items-center gap-3 transition-all cursor-pointer" data-filter="pending">
+        <span class="material-symbols-outlined">star</span>
+        <span class="text-body-md">Pending</span>
+      </a>
+      <a class="text-secondary hover:bg-white/10 rounded-xl px-3 py-2.5 flex items-center gap-3 transition-all cursor-pointer" data-filter="completed">
+        <span class="material-symbols-outlined">task_alt</span>
+        <span class="text-body-md">Completed</span>
+      </a>
+    </div>
+    <div class="mt-auto pt-4 border-t border-white/10 flex flex-col gap-1">
+      <div class="px-3 py-2 flex items-center gap-3 text-secondary opacity-80">
+        <span class="material-symbols-outlined">label</span>
+        <span class="text-body-md">Categories</span>
+      </div>
+      <ul id="category-nav" class="flex flex-col gap-0.5 px-1 max-h-48 overflow-y-auto scrollbar-hide"></ul>
+    </div>
+  </aside>
+
+  <main class="ml-0 md:ml-60 mt-16 p-4 md:p-8 h-[calc(100vh-64px)] overflow-y-auto scrollbar-hide relative z-10 flex flex-col items-center">
+    <div class="w-full max-w-5xl glass-panel rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-6 md:gap-8">
+      <div class="flex justify-between items-end flex-wrap gap-4">
+        <div>
+          <h1 class="text-display-lg font-bold text-on-surface">Daily Focus</h1>
+          <p id="subtitle" class="text-body-lg text-secondary">Organize your executive workflow with precision.</p>
+        </div>
+        <div class="flex gap-4">
+          <div class="glass-input rounded-2xl px-5 py-3 text-center">
+            <span id="stat-pending" class="block text-headline-md font-bold text-primary">0</span>
+            <span class="text-label-sm text-secondary uppercase tracking-wider">Pending</span>
+          </div>
+          <div class="glass-input rounded-2xl px-5 py-3 text-center">
+            <span id="stat-done" class="block text-headline-md font-bold text-tertiary">0</span>
+            <span class="text-label-sm text-secondary uppercase tracking-wider">Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="task-form" class="glass-input rounded-2xl p-6">
+        <div class="grid grid-cols-12 gap-4">
+          <div class="col-span-12 md:col-span-6">
+            <label class="block text-label-sm font-semibold text-secondary mb-1" for="title">Task Title</label>
+            <input id="title" class="w-full bg-white/40 border-none rounded-xl px-4 py-3 text-body-md focus:ring-2 focus:ring-primary/20 placeholder:text-outline-variant" placeholder="What needs to be done?" type="text" required />
+          </div>
+          <div class="col-span-6 md:col-span-2">
+            <label class="block text-label-sm font-semibold text-secondary mb-1" for="priority">Priority</label>
+            <select id="priority" class="w-full bg-white/40 border-none rounded-xl px-4 py-3 text-body-md focus:ring-2 focus:ring-primary/20 appearance-none cursor-pointer">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="col-span-6 md:col-span-2">
+            <label class="block text-label-sm font-semibold text-secondary mb-1" for="category_id">Category</label>
+            <select id="category_id" class="w-full bg-white/40 border-none rounded-xl px-4 py-3 text-body-md focus:ring-2 focus:ring-primary/20 appearance-none cursor-pointer"></select>
+          </div>
+          <div class="col-span-12 md:col-span-2">
+            <label class="block text-label-sm font-semibold text-secondary mb-1" for="due_date">Due Date</label>
+            <input id="due_date" class="w-full bg-white/40 border-none rounded-xl px-4 py-3 text-body-md focus:ring-2 focus:ring-primary/20 cursor-pointer" type="date" />
+          </div>
+          <div class="col-span-12 md:col-span-10">
+            <label class="block text-label-sm font-semibold text-secondary mb-1" for="description">Description (Optional)</label>
+            <input id="description" class="w-full bg-white/40 border-none rounded-xl px-4 py-3 text-body-md focus:ring-2 focus:ring-primary/20 placeholder:text-outline-variant" placeholder="Add additional details..." type="text" />
+          </div>
+          <div class="col-span-12 md:col-span-2 flex items-end">
+            <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-xl shadow-lg shadow-primary/20 hover:bg-primary-container transition-all active:scale-95 flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">add_circle</span>
+              Add
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <section class="flex flex-col gap-3">
+        <ul id="task-list" class="flex flex-col gap-3"></ul>
+        <div id="empty-state" class="text-center text-secondary py-10 hidden">No hay tareas que mostrar. ¡Agrega una!</div>
+      </section>
+
+      <div class="flex justify-center pt-2">
+        <span class="text-label-sm font-bold text-secondary/40 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">keyboard_command_key</span>
+          Press Ctrl+N to create a new task
+        </span>
+      </div>
+    </div>
+    <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-0 -right-40 w-[400px] h-[400px] bg-inverse-primary/20 rounded-full blur-[100px] pointer-events-none"></div>
   </main>
 
   <script src="app.js"></script>
