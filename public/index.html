@@ -3,35 +3,151 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>Mi To-Do List KIMI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+<body class="text-on-surface h-screen w-screen overflow-hidden">
+  <div class="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" id="bg-layer" style="background-image: url('background.png'); transform: scale(1.05);"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 h-16 glass-nav border-b border-white/20 shadow-sm">
+    <div class="flex items-center gap-8">
+      <span class="text-xl font-bold text-primary tracking-tight">TaskExecutive KIMI</span>
+      <nav class="hidden md:flex gap-6">
+        <a class="nav-link active" href="#" data-filter="all">Focus</a>
+        <a class="nav-link" href="#">Today</a>
+        <a class="nav-link" href="#">Calendar</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="relative group">
+        <input id="search" class="search-input" placeholder="Buscar tareas..." type="text" />
       </div>
-    </form>
+      <button class="icon-btn" aria-label="Notificaciones">
+        <span class="material-symbols-outlined text-primary">notifications</span>
+      </button>
+      <button class="icon-btn" aria-label="Configuración">
+        <span class="material-symbols-outlined text-primary">settings</span>
+      </button>
+      <div class="w-8 h-8 rounded-full overflow-hidden border border-white/20 bg-surface-container flex items-center justify-center">
+        <span class="material-symbols-outlined text-secondary text-[18px]">person</span>
+      </div>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 p-4 glass-sidebar border-r border-white/20 z-40 flex flex-col gap-2">
+    <div class="px-3 py-4">
+      <h2 class="text-lg font-semibold text-on-surface">Workspace</h2>
+      <p class="text-xs font-medium text-secondary opacity-70">Executive Suite</p>
+    </div>
+    <div class="flex flex-col gap-1">
+      <button class="sidebar-item active" data-filter="all">
+        <span class="material-symbols-outlined">list_alt</span>
+        <span>Todas</span>
+      </button>
+      <button class="sidebar-item" data-filter="pending">
+        <span class="material-symbols-outlined">pending_actions</span>
+        <span>Pendientes</span>
+      </button>
+      <button class="sidebar-item" data-filter="high">
+        <span class="material-symbols-outlined">star</span>
+        <span>Importantes</span>
+      </button>
+      <button class="sidebar-item" data-filter="planned">
+        <span class="material-symbols-outlined">event</span>
+        <span>Planificadas</span>
+      </button>
+      <button class="sidebar-item" data-filter="completed">
+        <span class="material-symbols-outlined">task_alt</span>
+        <span>Completadas</span>
+      </button>
+    </div>
+    <div class="mt-auto pt-4 border-t border-white/10 flex flex-col gap-1">
+      <button class="sidebar-item" disabled>
+        <span class="material-symbols-outlined">archive</span>
+        <span>Archivo</span>
+      </button>
+      <button class="sidebar-item" disabled>
+        <span class="material-symbols-outlined">delete</span>
+        <span>Papelera</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="ml-64 mt-16 p-6 lg:p-8 h-[calc(100vh-64px)] overflow-y-auto scrollbar-hide relative z-10 flex flex-col items-center">
+    <div class="w-full max-w-5xl glass-panel rounded-3xl p-6 lg:p-8 shadow-2xl flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+        <div>
+          <h1 class="text-3xl lg:text-4xl font-bold text-on-surface tracking-tight">Daily Focus</h1>
+          <p id="greeting" class="text-base text-secondary mt-1">Organiza tu día con precisión.</p>
+        </div>
+        <div class="flex gap-3">
+          <div class="stat-chip">
+            <span id="stat-pending" class="stat-value text-primary">0</span>
+            <span class="stat-label">Pendientes</span>
+          </div>
+          <div class="stat-chip">
+            <span id="stat-done" class="stat-value text-tertiary">0</span>
+            <span class="stat-label">Completadas</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="glass-input rounded-2xl p-5 border-white/30">
+        <form id="task-form" class="grid grid-cols-12 gap-4">
+          <div class="col-span-12 md:col-span-4">
+            <label class="field-label" for="title">Título</label>
+            <input id="title" class="field-input" placeholder="¿Qué hay que hacer?" required type="text" />
+          </div>
+          <div class="col-span-6 md:col-span-2">
+            <label class="field-label" for="priority">Prioridad</label>
+            <select id="priority" class="field-input">
+              <option value="low">Baja</option>
+              <option value="medium" selected>Media</option>
+              <option value="high">Alta</option>
+            </select>
+          </div>
+          <div class="col-span-6 md:col-span-3">
+            <label class="field-label" for="category_id">Categoría</label>
+            <select id="category_id" class="field-input">
+              <option value="">Sin categoría</option>
+            </select>
+          </div>
+          <div class="col-span-12 md:col-span-3">
+            <label class="field-label" for="due_date">Vencimiento</label>
+            <input id="due_date" class="field-input" type="date" />
+          </div>
+          <div class="col-span-12 md:col-span-10">
+            <label class="field-label" for="description">Descripción (opcional)</label>
+            <input id="description" class="field-input" placeholder="Detalles adicionales..." type="text" />
+          </div>
+          <div class="col-span-12 md:col-span-2 flex items-end">
+            <button type="submit" id="submit-btn" class="btn-primary w-full">
+              <span class="material-symbols-outlined text-[20px]">add_circle</span>
+              Agregar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section id="task-list" class="flex flex-col gap-3">
+        <div class="empty-state glass-input rounded-2xl p-8 text-center">
+          <p class="text-secondary">No hay tareas todavía. ¡Agrega una!</p>
+        </div>
+      </section>
+
+      <div class="flex justify-center pt-2">
+        <span class="text-xs font-bold text-secondary/40 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">keyboard_command_key</span>
+          KIMI Executive Tasks
+        </span>
+      </div>
+    </div>
+
+    <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-0 -right-40 w-[400px] h-[400px] bg-inverse-primary/20 rounded-full blur-[100px] pointer-events-none"></div>
   </main>
 
   <script src="app.js"></script>
