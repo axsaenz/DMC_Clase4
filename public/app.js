@@ -6,8 +6,12 @@ const list = document.getElementById("task-list");
 const categorySelect = document.getElementById("category_id");
 const statPending = document.getElementById("stat-pending");
 const statDone = document.getElementById("stat-done");
+const submitButton = document.getElementById("submit-btn");
+const searchInput = document.getElementById("search-input");
 
 let categories = [];
+let allTasks = [];
+let currentFilter = "all";
 
 async function loadCategories() {
   const res = await fetch(CATEGORIES_URL);
@@ -22,16 +26,48 @@ async function loadCategories() {
 
 async function fetchTasks() {
   const res = await fetch(TASKS_URL);
-  const tasks = await res.json();
-  renderStats(tasks);
-  renderTasks(tasks);
+  allTasks = await res.json();
+  applyFilterAndRender();
+}
+
+function applyFilterAndRender() {
+  let filtered = [...allTasks];
+
+  // Apply search filter
+  const searchTerm = searchInput.value.toLowerCase().trim();
+  if (searchTerm) {
+    filtered = filtered.filter(
+      (t) =>
+        t.title.toLowerCase().includes(searchTerm) ||
+        (t.description && t.description.toLowerCase().includes(searchTerm))
+    );
+  }
+
+  // Apply sidebar filter
+  switch (currentFilter) {
+    case "important":
+      filtered = filtered.filter((t) => t.priority === "high" && !t.completed);
+      break;
+    case "planned":
+      filtered = filtered.filter((t) => t.due_date && !t.completed);
+      break;
+    case "completed":
+      filtered = filtered.filter((t) => t.completed);
+      break;
+    case "all":
+    default:
+      break;
+  }
+
+  renderStats(filtered);
+  renderTasks(filtered);
 }
 
 function renderStats(tasks) {
   const pending = tasks.filter((t) => !t.completed).length;
-  const done = tasks.length - pending;
-  statPending.textContent = `${pending} pendiente${pending === 1 ? "" : "s"}`;
-  statDone.textContent = `${done} completada${done === 1 ? "" : "s"}`;
+  const done = tasks.filter((t) => t.completed).length;
+  statPending.textContent = pending;
+  statDone.textContent = done;
 }
 
 function renderTasks(tasks) {
@@ -43,6 +79,15 @@ function renderTasks(tasks) {
     return;
   }
 
+  // Sort: incomplete first, then by due date, then by id
+  tasks.sort((a, b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    if (a.due_date && b.due_date) return a.due_date.localeCompare(b.due_date);
+    if (a.due_date) return -1;
+    if (b.due_date) return 1;
+    return b.id - a.id;
+  });
+
   for (const task of tasks) {
     list.appendChild(renderTaskItem(task));
   }
@@ -51,11 +96,17 @@ function renderTasks(tasks) {
 function renderTaskItem(task) {
   const li = document.createElement("li");
   li.className = `task-item priority-${task.priority} ${task.completed ? "completed" : ""}`;
+  li.dataset.id = task.id;
 
-  const meta = task.due_date ? `Vence: ${task.due_date}` : "";
+  const dueDate = task.due_date ? formatDate(task.due_date) : "";
   const categoryBadge = task.category_name
-    ? `<span class="badge" style="background:${task.category_color}">${escapeHtml(task.category_name)}</span>`
+    ? `<span class="badge badge-category" style="background:${task.category_color}20; color:${task.category_color}">${escapeHtml(task.category_name)}</span>`
     : "";
+
+  const priorityLabel =
+    task.priority === "high"
+      ? '<span class="badge badge-priority">Urgente</span>'
+      : "";
 
   const progressPct =
     task.subtasks_total > 0
@@ -63,32 +114,42 @@ function renderTaskItem(task) {
       : null;
 
   li.innerHTML = `
-    <input type="checkbox" ${task.completed ? "checked" : ""} data-action="toggle" data-id="${task.id}" />
-    <div class="task-content">
-      <div class="task-title-row">
-        <span class="task-title">${escapeHtml(task.title)}</span>
-        ${categoryBadge}
+    <div class="task-left">
+      <div class="task-checkbox ${task.completed ? "checked" : ""}" data-action="toggle" data-id="${task.id}"></div>
+      <div class="task-info">
+        <div class="task-title-row">
+          <span class="task-title">${escapeHtml(task.title)}</span>
+          ${priorityLabel}
+          ${categoryBadge}
+        </div>
+        ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ""}
+        ${dueDate ? `<div class="task-meta">Vence: ${dueDate}</div>` : ""}
+        ${
+          progressPct !== null
+            ? `
+          <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+          <div class="progress-label">${task.subtasks_done}/${task.subtasks_total} subtareas</div>
+        `
+            : ""
+        }
+        <div class="subtask-section">
+          <ul class="subtask-list" data-task-id="${task.id}">
+            ${task.subtasks.map(renderSubtaskItem).join("")}
+          </ul>
+          <form class="subtask-form" data-task-id="${task.id}">
+            <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
+            <button type="submit">+</button>
+          </form>
+        </div>
       </div>
-      ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ""}
-      ${meta ? `<div class="task-meta">${escapeHtml(meta)}</div>` : ""}
-      ${
-        progressPct !== null
-          ? `
-        <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-        <div class="progress-label">${task.subtasks_done}/${task.subtasks_total} subtareas</div>
-      `
-          : ""
-      }
-      <ul class="subtask-list" data-task-id="${task.id}">
-        ${task.subtasks.map(renderSubtaskItem).join("")}
-      </ul>
-      <form class="subtask-form" data-task-id="${task.id}">
-        <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
-        <button type="submit">+</button>
-      </form>
     </div>
-    <div class="task-actions">
-      <button class="delete" data-action="delete" data-id="${task.id}">Eliminar</button>
+    <div class="task-right">
+      ${dueDate ? `<div class="task-date"><span class="date-label">${getRelativeDate(task.due_date)}</span><br><span class="date-value">${formatDateShort(task.due_date)}</span></div>` : ""}
+      <div class="task-actions">
+        <button class="task-action-btn delete" data-action="delete" data-id="${task.id}" title="Eliminar">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
     </div>
   `;
 
@@ -98,9 +159,9 @@ function renderTaskItem(task) {
 function renderSubtaskItem(subtask) {
   return `
     <li class="subtask-item ${subtask.completed ? "completed" : ""}">
-      <input type="checkbox" ${subtask.completed ? "checked" : ""} data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}" />
+      <div class="subtask-checkbox ${subtask.completed ? "checked" : ""}" data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}"></div>
       <span>${escapeHtml(subtask.title)}</span>
-      <button data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}">×</button>
+      <button class="subtask-delete" data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}">×</button>
     </li>
   `;
 }
@@ -111,9 +172,42 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-const submitButton = form.querySelector('button[type="submit"]');
-const submitButtonDefaultText = submitButton.textContent;
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  const date = new Date(dateStr + "T00:00:00");
+  return date.toLocaleDateString("es-ES", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
 
+function formatDateShort(dateStr) {
+  if (!dateStr) return "";
+  const date = new Date(dateStr + "T00:00:00");
+  return date.toLocaleDateString("es-ES", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function getRelativeDate(dateStr) {
+  if (!dateStr) return "";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const date = new Date(dateStr + "T00:00:00");
+  const diffDays = Math.round((date - today) / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "Hoy";
+  if (diffDays === 1) return "Mañana";
+  if (diffDays === -1) return "Ayer";
+  if (diffDays > 0 && diffDays <= 7) return `En ${diffDays} días`;
+  if (diffDays < 0) return `Hace ${Math.abs(diffDays)} días`;
+  return "";
+}
+
+// Form submission
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -124,8 +218,8 @@ form.addEventListener("submit", async (e) => {
   const category_id = categorySelect.value || null;
 
   submitButton.disabled = true;
-  submitButton.classList.add("is-loading");
-  submitButton.textContent = "Agregando...";
+  submitButton.innerHTML =
+    '<span class="material-symbols-outlined">hourglass_empty</span> Agregando...';
 
   try {
     await fetch(TASKS_URL, {
@@ -144,20 +238,25 @@ form.addEventListener("submit", async (e) => {
     await fetchTasks();
   } finally {
     submitButton.disabled = false;
-    submitButton.classList.remove("is-loading");
-    submitButton.textContent = submitButtonDefaultText;
+    submitButton.innerHTML =
+      '<span class="material-symbols-outlined">add_circle</span> Agregar';
   }
 });
 
+// Event delegation for task list
 list.addEventListener("click", async (e) => {
-  const { action, id, taskId, subtaskId } = e.target.dataset;
-  if (!action) return;
+  const target = e.target.closest("[data-action]");
+  if (!target) return;
+
+  const { action, id, taskId, subtaskId } = target.dataset;
 
   if (action === "toggle") {
+    const task = allTasks.find((t) => t.id === parseInt(id));
+    if (!task) return;
     await fetch(`${TASKS_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: !task.completed }),
     });
     await fetchTasks();
   }
@@ -168,10 +267,14 @@ list.addEventListener("click", async (e) => {
   }
 
   if (action === "toggle-subtask") {
+    const task = allTasks.find((t) => t.id === parseInt(taskId));
+    if (!task) return;
+    const subtask = task.subtasks.find((s) => s.id === parseInt(subtaskId));
+    if (!subtask) return;
     await fetch(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: !subtask.completed }),
     });
     await fetchTasks();
   }
@@ -184,6 +287,7 @@ list.addEventListener("click", async (e) => {
   }
 });
 
+// Subtask form submission
 list.addEventListener("submit", async (e) => {
   if (!e.target.classList.contains("subtask-form")) return;
   e.preventDefault();
@@ -203,7 +307,48 @@ list.addEventListener("submit", async (e) => {
   await fetchTasks();
 });
 
+// Sidebar navigation
+document.querySelectorAll(".sidebar-link").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelectorAll(".sidebar-link").forEach((l) => l.classList.remove("active"));
+    link.classList.add("active");
+    currentFilter = link.dataset.filter || "all";
+    applyFilterAndRender();
+  });
+});
+
+// Search functionality
+searchInput.addEventListener("input", () => {
+  applyFilterAndRender();
+});
+
+// Keyboard shortcut
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+    e.preventDefault();
+    document.getElementById("title").focus();
+  }
+});
+
+// Dynamic greeting
+function updateGreeting() {
+  const hour = new Date().getHours();
+  const subtitle = document.querySelector(".subtitle");
+  if (!subtitle) return;
+
+  if (hour < 12) {
+    subtitle.textContent = "Buenos días. Aquí está tu resumen ejecutivo.";
+  } else if (hour < 18) {
+    subtitle.textContent = "Enfócate en lo importante esta tarde.";
+  } else {
+    subtitle.textContent = "Revisa tus logros del día.";
+  }
+}
+
+// Initialize
 (async function init() {
+  updateGreeting();
   await loadCategories();
   await fetchTasks();
 })();
