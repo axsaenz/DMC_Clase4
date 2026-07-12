@@ -3,36 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>Mi To-Do List — deepseekv4-pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
-      </div>
-    </form>
+  <!-- Background -->
+  <div class="bg-layer"></div>
+  <div class="glow-primary"></div>
+  <div class="glow-secondary"></div>
 
-    <ul id="task-list" class="task-list"></ul>
-  </main>
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <span class="top-nav-brand">Mi To-Do List — deepseekv4-pro</span>
+    <div class="top-nav-stats">
+      <div class="stat-badge stat-pending">
+        <span class="stat-number" id="stat-pending">0</span>
+        <span id="stat-pending-label">pendientes</span>
+      </div>
+      <div class="stat-badge stat-done">
+        <span class="stat-number" id="stat-done">0</span>
+        <span id="stat-done-label">completadas</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="app-layout">
+    <main class="app-content">
+      <div class="content-wrapper">
+
+        <!-- Glass Panel Container -->
+        <div class="glass-panel" style="padding: 40px; display: flex; flex-direction: column; gap: 32px;">
+
+          <!-- Dashboard Header -->
+          <div class="dashboard-header">
+            <div>
+              <h1 class="dashboard-title">Enfoque Diario</h1>
+              <p class="dashboard-subtitle">Organiza tu flujo de trabajo con precisión.</p>
+            </div>
+          </div>
+
+          <!-- Task Creation Form -->
+          <form id="task-form" class="task-form">
+            <div class="task-form-grid">
+              <div class="col-6 form-field">
+                <label class="form-label" for="title">Título</label>
+                <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
+              </div>
+              <div class="col-2 form-field">
+                <label class="form-label" for="priority">Prioridad</label>
+                <select id="priority">
+                  <option value="low">Baja</option>
+                  <option value="medium" selected>Media</option>
+                  <option value="high">Alta</option>
+                </select>
+              </div>
+              <div class="col-2 form-field">
+                <label class="form-label" for="category_id">Categoría</label>
+                <select id="category_id"></select>
+              </div>
+              <div class="col-2 form-field">
+                <label class="form-label" for="due_date">Vencimiento</label>
+                <input type="date" id="due_date" />
+              </div>
+              <div class="col-10 form-field">
+                <label class="form-label" for="description">Descripción</label>
+                <input type="text" id="description" placeholder="Detalles adicionales..." />
+              </div>
+              <div class="col-2 form-field" style="justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Agregar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Task List -->
+          <section>
+            <ul id="task-list" class="task-list"></ul>
+          </section>
+
+          <!-- Bottom Hint -->
+          <div class="bottom-hint">
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg>
+              Presiona Ctrl+N para crear una nueva tarea
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>

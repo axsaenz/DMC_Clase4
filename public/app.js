@@ -6,6 +6,8 @@ const list = document.getElementById("task-list");
 const categorySelect = document.getElementById("category_id");
 const statPending = document.getElementById("stat-pending");
 const statDone = document.getElementById("stat-done");
+const statPendingLabel = document.getElementById("stat-pending-label");
+const statDoneLabel = document.getElementById("stat-done-label");
 
 let categories = [];
 
@@ -30,8 +32,10 @@ async function fetchTasks() {
 function renderStats(tasks) {
   const pending = tasks.filter((t) => !t.completed).length;
   const done = tasks.length - pending;
-  statPending.textContent = `${pending} pendiente${pending === 1 ? "" : "s"}`;
-  statDone.textContent = `${done} completada${done === 1 ? "" : "s"}`;
+  statPending.textContent = pending;
+  statDone.textContent = done;
+  statPendingLabel.textContent = pending === 1 ? "pendiente" : "pendientes";
+  statDoneLabel.textContent = done === 1 ? "completada" : "completadas";
 }
 
 function renderTasks(tasks) {
@@ -50,59 +54,145 @@ function renderTasks(tasks) {
 
 function renderTaskItem(task) {
   const li = document.createElement("li");
-  li.className = `task-item priority-${task.priority} ${task.completed ? "completed" : ""}`;
 
-  const meta = task.due_date ? `Vence: ${task.due_date}` : "";
-  const categoryBadge = task.category_name
-    ? `<span class="badge" style="background:${task.category_color}">${escapeHtml(task.category_name)}</span>`
-    : "";
+  const priorityLabels = { low: "Baja", medium: "Media", high: "Alta" };
+  const priorityLabel = priorityLabels[task.priority] || task.priority;
+  const categoryName = task.category_name
+    ? escapeHtml(task.category_name)
+    : null;
+  const categoryColor = task.category_color || "#6b7280";
 
   const progressPct =
     task.subtasks_total > 0
       ? Math.round((task.subtasks_done / task.subtasks_total) * 100)
       : null;
 
+  const dueDateText = task.due_date
+    ? formatDueDate(task.due_date)
+    : null;
+
+  li.className = `task-card priority-${task.priority} ${task.completed ? "completed" : ""}`;
+
   li.innerHTML = `
-    <input type="checkbox" ${task.completed ? "checked" : ""} data-action="toggle" data-id="${task.id}" />
-    <div class="task-content">
-      <div class="task-title-row">
-        <span class="task-title">${escapeHtml(task.title)}</span>
-        ${categoryBadge}
+    <div class="task-card-main">
+      <div class="checkbox-circle"
+           data-action="toggle"
+           data-id="${task.id}"
+           title="${task.completed ? "Marcar pendiente" : "Marcar completada"}">
       </div>
-      ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ""}
-      ${meta ? `<div class="task-meta">${escapeHtml(meta)}</div>` : ""}
-      ${
-        progressPct !== null
-          ? `
-        <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-        <div class="progress-label">${task.subtasks_done}/${task.subtasks_total} subtareas</div>
-      `
-          : ""
-      }
-      <ul class="subtask-list" data-task-id="${task.id}">
-        ${task.subtasks.map(renderSubtaskItem).join("")}
-      </ul>
-      <form class="subtask-form" data-task-id="${task.id}">
-        <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
-        <button type="submit">+</button>
-      </form>
+      <div class="task-info">
+        <div class="task-title-row">
+          <span class="task-title">${escapeHtml(task.title)}</span>
+          <span class="tag tag-priority tag-priority-${task.priority}">${escapeHtml(priorityLabel)}</span>
+          ${categoryName
+            ? `<span class="tag tag-category" style="background:${categoryColor}18; color:${categoryColor}">${categoryName}</span>`
+            : ""}
+        </div>
+        ${task.description
+          ? `<div class="task-desc">${escapeHtml(task.description)}</div>`
+          : ""}
+        ${
+          progressPct !== null || task.subtasks.length > 0
+            ? renderSubtasksSection(task, progressPct)
+            : `<form class="subtask-form" data-task-id="${task.id}">
+                 <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
+                 <button type="submit">+</button>
+               </form>`
+        }
+      </div>
     </div>
-    <div class="task-actions">
-      <button class="delete" data-action="delete" data-id="${task.id}">Eliminar</button>
+    <div class="task-meta">
+      ${dueDateText
+        ? `<div class="task-date">
+             <p class="task-date-label">${dueDateText.label}</p>
+             <p class="task-date-value">${dueDateText.date}</p>
+           </div>`
+        : ""}
+      <div class="task-actions">
+        <button class="btn-icon danger" data-action="delete" data-id="${task.id}" title="Eliminar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
     </div>
   `;
 
   return li;
 }
 
+function renderSubtasksSection(task, progressPct) {
+  const bars = `<div class="subtask-progress">
+    <div class="progress-bar">
+      <div class="progress-fill" style="width:${progressPct || 0}%"></div>
+    </div>
+    <span class="progress-label">${task.subtasks_done}/${task.subtasks_total}</span>
+  </div>`;
+
+  const subtaskList = task.subtasks.length > 0
+    ? `<ul class="subtask-list" data-task-id="${task.id}">
+         ${task.subtasks.map(renderSubtaskItem).join("")}
+       </ul>`
+    : "";
+
+  return `
+    <div class="subtasks-section">
+      ${bars}
+      ${subtaskList}
+      <form class="subtask-form" data-task-id="${task.id}">
+        <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
+        <button type="submit">+</button>
+      </form>
+    </div>
+  `;
+}
+
 function renderSubtaskItem(subtask) {
   return `
     <li class="subtask-item ${subtask.completed ? "completed" : ""}">
-      <input type="checkbox" ${subtask.completed ? "checked" : ""} data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}" />
-      <span>${escapeHtml(subtask.title)}</span>
-      <button data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}">×</button>
+      <div class="subtask-checkbox"
+           data-action="toggle-subtask"
+           data-task-id="${subtask.task_id}"
+           data-subtask-id="${subtask.id}">
+      </div>
+      <span class="subtask-title">${escapeHtml(subtask.title)}</span>
+      <button class="subtask-delete"
+              data-action="delete-subtask"
+              data-task-id="${subtask.task_id}"
+              data-subtask-id="${subtask.id}"
+              title="Eliminar subtarea">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </li>
   `;
+}
+
+function formatDueDate(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  if (isNaN(d.getTime())) return { label: dateStr, date: "" };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  if (d.getTime() < today.getTime()) {
+    return { label: "Vencida", date: d.toLocaleDateString("es-ES", { month: "short", day: "numeric" }) };
+  }
+  if (d.getTime() === today.getTime()) {
+    return { label: "Hoy", date: d.toLocaleDateString("es-ES", { month: "short", day: "numeric" }) };
+  }
+  if (d.getTime() === tomorrow.getTime()) {
+    return { label: "Mañana", date: d.toLocaleDateString("es-ES", { month: "short", day: "numeric" }) };
+  }
+
+  const diffDays = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 7) {
+    const weekday = d.toLocaleDateString("es-ES", { weekday: "long" });
+    const cap = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    return { label: cap, date: d.toLocaleDateString("es-ES", { month: "short", day: "numeric" }) };
+  }
+
+  return { label: d.toLocaleDateString("es-ES", { month: "long", day: "numeric" }), date: d.getFullYear().toString() };
 }
 
 function escapeHtml(str) {
@@ -112,7 +202,7 @@ function escapeHtml(str) {
 }
 
 const submitButton = form.querySelector('button[type="submit"]');
-const submitButtonDefaultText = submitButton.textContent;
+const submitButtonDefaultHTML = submitButton.innerHTML;
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -125,7 +215,6 @@ form.addEventListener("submit", async (e) => {
 
   submitButton.disabled = true;
   submitButton.classList.add("is-loading");
-  submitButton.textContent = "Agregando...";
 
   try {
     await fetch(TASKS_URL, {
@@ -145,19 +234,21 @@ form.addEventListener("submit", async (e) => {
   } finally {
     submitButton.disabled = false;
     submitButton.classList.remove("is-loading");
-    submitButton.textContent = submitButtonDefaultText;
   }
 });
 
 list.addEventListener("click", async (e) => {
-  const { action, id, taskId, subtaskId } = e.target.dataset;
-  if (!action) return;
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const { action, id, taskId, subtaskId } = el.dataset;
 
   if (action === "toggle") {
+    const taskCard = el.closest(".task-card");
+    const isCompleted = taskCard.classList.contains("completed");
     await fetch(`${TASKS_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: isCompleted ? 0 : 1 }),
     });
     await fetchTasks();
   }
@@ -168,10 +259,12 @@ list.addEventListener("click", async (e) => {
   }
 
   if (action === "toggle-subtask") {
+    const subtaskItem = el.closest(".subtask-item");
+    const isCompleted = subtaskItem.classList.contains("completed");
     await fetch(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: isCompleted ? 0 : 1 }),
     });
     await fetchTasks();
   }
@@ -201,6 +294,13 @@ list.addEventListener("submit", async (e) => {
   });
 
   await fetchTasks();
+});
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+    e.preventDefault();
+    document.getElementById("title").focus();
+  }
 });
 
 (async function init() {
