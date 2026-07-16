@@ -1,39 +1,156 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>To-Do List - gpt-Luna xhigh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+  <div class="background-layer" aria-hidden="true"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="topbar">
+    <div class="topbar-brand-group">
+      <a class="brand" href="/" aria-label="TaskExecutive home">TaskExecutive</a>
+      <span class="brand-note">gpt-Luna xhigh</span>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <button class="top-nav-link is-active" type="button" data-filter="all">Focus</button>
+        <button class="top-nav-link" type="button" data-filter="today">Today</button>
+        <button class="top-nav-link" type="button" data-filter="planned">Calendar</button>
+      </nav>
+    </div>
+    <div class="topbar-actions">
+      <label class="search-box" for="task-search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="task-search" type="search" placeholder="Search tasks..." autocomplete="off" />
+      </label>
+      <button class="icon-button" type="button" data-action="notice" data-message="Notifications are ready when Telegram is configured." aria-label="Notifications" title="Notifications">
+        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+      </button>
+      <button class="icon-button" type="button" data-action="notice" data-message="Workspace settings are managed in this local edition." aria-label="Settings" title="Settings">
+        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+      </button>
+      <div class="avatar" aria-label="gpt-Luna xhigh workspace" title="gpt-Luna xhigh">
+        <img src="assets/executive-avatar.jpg" alt="" />
       </div>
-    </form>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="workspace-heading">
+      <h2>Workspace</h2>
+      <p>Executive Suite</p>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="sidebar-link is-active" type="button" data-filter="all">
+        <span class="material-symbols-outlined" aria-hidden="true">list_alt</span>
+        <span>All Tasks</span>
+      </button>
+      <button class="sidebar-link" type="button" data-filter="important">
+        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+        <span>Important</span>
+      </button>
+      <button class="sidebar-link" type="button" data-filter="planned">
+        <span class="material-symbols-outlined" aria-hidden="true">event</span>
+        <span>Planned</span>
+      </button>
+      <button class="sidebar-link" type="button" data-filter="assigned">
+        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        <span>Assigned</span>
+      </button>
+      <button class="sidebar-link" type="button" data-filter="completed">
+        <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+        <span>Completed</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-link" type="button" data-action="notice" data-message="Archive is not enabled in this workspace yet.">
+        <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+        <span>Archive</span>
+      </button>
+      <button class="sidebar-link" type="button" data-action="notice" data-message="Trash is not enabled in this workspace yet.">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span>Trash</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <section class="dashboard-panel">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow" id="today-label">EXECUTIVE WORKSPACE</p>
+          <h1>Daily Focus</h1>
+          <p class="dashboard-subtitle">Organize your executive workflow with precision.</p>
+        </div>
+        <div class="stats" aria-label="Task summary">
+          <div class="stat-card">
+            <span id="stat-pending" class="stat-number">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat-card stat-card-done">
+            <span id="stat-done" class="stat-number">0</span>
+            <span class="stat-label">Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="task-form" class="task-composer">
+        <div class="form-grid">
+          <div class="field field-title">
+            <label for="title">Task Title</label>
+            <input type="text" id="title" placeholder="What needs to be done?" required />
+          </div>
+          <div class="field field-priority">
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field field-category">
+            <label for="category_id">Category</label>
+            <select id="category_id"></select>
+          </div>
+          <div class="field field-date">
+            <label for="due_date">Due Date</label>
+            <input type="date" id="due_date" />
+          </div>
+          <div class="field field-description">
+            <label for="description">Description <span>(optional)</span></label>
+            <input type="text" id="description" placeholder="Add additional details..." />
+          </div>
+          <button class="primary-button field-submit" type="submit">
+            <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+            <span>Add Task</span>
+          </button>
+        </div>
+      </form>
+
+      <section class="task-section" aria-labelledby="task-list-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="task-list-heading">Active Tasks</h2>
+            <p id="task-summary">Your current priorities at a glance.</p>
+          </div>
+          <button class="section-action" type="button" data-filter="all">View all <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+        </div>
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <button id="shortcut-hint" class="shortcut-hint" type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">keyboard_command_key</span>
+        <span>Press <strong>Cmd+N</strong> to create a new task</span>
+      </button>
+    </section>
   </main>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
