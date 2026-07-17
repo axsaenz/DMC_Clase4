@@ -3,35 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>Mi To-Do List - equipo-2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,200,0,0&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+  <div class="bg-layer" aria-hidden="true"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand" aria-label="TaskExecutive">TaskExecutive</span>
+      <nav class="topbar-nav" aria-label="Vista rápida">
+        <button type="button" class="topbar-link is-active" data-filter="focus">Focus</button>
+        <button type="button" class="topbar-link" data-filter="today">Hoy</button>
+        <button type="button" class="topbar-link" disabled title="No disponible">Calendario</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+        <input id="search" type="search" placeholder="Buscar tareas..." aria-label="Buscar tareas" />
       </div>
-    </form>
+      <button type="button" class="icon-btn" aria-label="Notificaciones" title="No disponible" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Configuración" title="No disponible" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+      </button>
+      <button type="button" class="icon-btn profile-btn" aria-label="Perfil" title="No disponible" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+      </button>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="sidebar" id="sidebar" aria-label="Filtros de tareas">
+    <div class="sidebar-header">
+      <h2>Workspace</h2>
+      <p>Executive Suite</p>
+    </div>
+    <nav class="sidebar-nav" aria-label="Filtros principales">
+      <button type="button" class="sidebar-link is-active" data-filter="all">
+        <span class="material-symbols-outlined" aria-hidden="true">list_alt</span>
+        <span>Todas</span>
+      </button>
+      <button type="button" class="sidebar-link mobile-filter" data-filter="focus">
+        <span class="material-symbols-outlined" aria-hidden="true">center_focus_strong</span>
+        <span>Focus</span>
+      </button>
+      <button type="button" class="sidebar-link mobile-filter" data-filter="today">
+        <span class="material-symbols-outlined" aria-hidden="true">today</span>
+        <span>Hoy</span>
+      </button>
+      <button type="button" class="sidebar-link" data-filter="important">
+        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+        <span>Importantes</span>
+      </button>
+      <button type="button" class="sidebar-link" data-filter="planned">
+        <span class="material-symbols-outlined" aria-hidden="true">event</span>
+        <span>Planificadas</span>
+      </button>
+      <button type="button" class="sidebar-link" disabled title="No disponible">
+        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        <span>Asignadas</span>
+      </button>
+      <button type="button" class="sidebar-link" data-filter="completed">
+        <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+        <span>Completadas</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="sidebar-link" disabled title="No disponible">
+        <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+        <span>Archivo</span>
+      </button>
+      <button type="button" class="sidebar-link" disabled title="No disponible">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span>Papelera</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+  <main class="main">
+    <div class="content-panel">
+      <div class="content-header">
+        <div>
+          <h1>Daily Focus</h1>
+          <p class="subtitle" id="greeting">Organiza tu flujo ejecutivo con precisión.</p>
+        </div>
+        <div class="stats" aria-label="Resumen">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-pending">0</span>
+            <span class="stat-label">Pendientes</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value stat-value-secondary" id="stat-done">0</span>
+            <span class="stat-label">Completadas</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <div class="form-grid">
+          <div class="form-field span-6">
+            <label for="title">Título de la tarea</label>
+            <input type="text" id="title" placeholder="¿Qué hay que hacer?" required aria-label="Título de la tarea" />
+          </div>
+          <div class="form-field span-2">
+            <label for="priority">Prioridad</label>
+            <select id="priority" aria-label="Prioridad">
+              <option value="low">Baja</option>
+              <option value="medium" selected>Media</option>
+              <option value="high">Alta</option>
+            </select>
+          </div>
+          <div class="form-field span-2">
+            <label for="category_id">Categoría</label>
+            <select id="category_id" aria-label="Categoría"></select>
+          </div>
+          <div class="form-field span-2">
+            <label for="due_date">Fecha límite</label>
+            <input type="date" id="due_date" aria-label="Fecha límite" />
+          </div>
+          <div class="form-field span-10">
+            <label for="description">Descripción (opcional)</label>
+            <input type="text" id="description" placeholder="Añade detalles adicionales..." aria-label="Descripción" />
+          </div>
+          <div class="form-field span-2 form-submit">
+            <button type="submit" id="submit-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+              <span>Agregar</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <section class="task-list-wrap" aria-label="Lista de tareas">
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <div class="kbd-hint">
+        <span class="material-symbols-outlined" aria-hidden="true">keyboard_command_key</span>
+        <span>Presiona Cmd/Ctrl+N para crear una tarea</span>
+      </div>
+    </div>
   </main>
 
   <script src="app.js"></script>
