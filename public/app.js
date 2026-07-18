@@ -4,10 +4,18 @@ const CATEGORIES_URL = "/api/categories";
 const form = document.getElementById("task-form");
 const list = document.getElementById("task-list");
 const categorySelect = document.getElementById("category_id");
+const searchInput = document.getElementById("search");
 const statPending = document.getElementById("stat-pending");
 const statDone = document.getElementById("stat-done");
+const filterButtons = document.querySelectorAll("[data-filter]");
+const submitButton = document.getElementById("submit-task");
+const submitButtonDefaultHTML = submitButton.innerHTML;
+const formError = document.getElementById("form-error");
 
 let categories = [];
+let allTasks = [];
+let currentFilter = "all";
+let searchQuery = "";
 
 async function loadCategories() {
   const res = await fetch(CATEGORIES_URL);
@@ -22,24 +30,91 @@ async function loadCategories() {
 
 async function fetchTasks() {
   const res = await fetch(TASKS_URL);
-  const tasks = await res.json();
-  renderStats(tasks);
-  renderTasks(tasks);
+  allTasks = await res.json();
+  render();
+}
+
+function render() {
+  const filtered = filterTasks(allTasks, currentFilter, searchQuery);
+  renderStats(filtered);
+  renderTasks(filtered);
+}
+
+function filterTasks(tasks, filter, query) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let result = tasks;
+
+  switch (filter) {
+    case "focus":
+      result = tasks.filter((t) => !t.completed);
+      break;
+    case "today":
+      result = tasks.filter((t) => {
+        if (!t.due_date) return false;
+        const d = new Date(t.due_date + "T00:00:00");
+        d.setHours(0, 0, 0, 0);
+        return d.getTime() === today.getTime();
+      });
+      break;
+    case "planned":
+    case "calendar":
+      result = tasks.filter((t) => !!t.due_date);
+      break;
+    case "important":
+      result = tasks.filter((t) => t.priority === "high");
+      break;
+    case "assigned":
+      result = tasks.filter((t) => !!t.category_id);
+      break;
+    case "completed":
+      result = tasks.filter((t) => t.completed);
+      break;
+    case "all":
+    default:
+      result = tasks.slice();
+      break;
+  }
+
+  if (query && query.trim()) {
+    const q = query.trim().toLowerCase();
+    result = result.filter(
+      (t) =>
+        (t.title && t.title.toLowerCase().includes(q)) ||
+        (t.description && t.description.toLowerCase().includes(q))
+    );
+  }
+
+  return result;
 }
 
 function renderStats(tasks) {
   const pending = tasks.filter((t) => !t.completed).length;
   const done = tasks.length - pending;
-  statPending.textContent = `${pending} pendiente${pending === 1 ? "" : "s"}`;
-  statDone.textContent = `${done} completada${done === 1 ? "" : "s"}`;
+  statPending.textContent = String(pending);
+  statDone.textContent = String(done);
 }
 
 function renderTasks(tasks) {
   list.innerHTML = "";
 
   if (tasks.length === 0) {
-    list.innerHTML =
-      '<li class="empty-state">No hay tareas todavía. ¡Agrega una!</li>';
+    let emptyTitle = "Sin resultados";
+    let emptyLabel = "No hay tareas en esta vista.";
+
+    if (allTasks.length === 0) {
+      emptyTitle = "Sin tareas";
+      emptyLabel = "No hay tareas todavía. ¡Agrega una!";
+    } else if (searchQuery.trim()) {
+      emptyLabel = `No se encontraron tareas para "${escapeHtml(searchQuery)}".`;
+    }
+
+    list.innerHTML = `
+      <li class="empty-state">
+        <div class="empty-state-title">${emptyTitle}</div>
+        <div class="empty-state-desc">${emptyLabel}</div>
+      </li>`;
     return;
   }
 
@@ -52,10 +127,11 @@ function renderTaskItem(task) {
   const li = document.createElement("li");
   li.className = `task-item priority-${task.priority} ${task.completed ? "completed" : ""}`;
 
-  const meta = task.due_date ? `Vence: ${task.due_date}` : "";
-  const categoryBadge = task.category_name
-    ? `<span class="badge" style="background:${task.category_color}">${escapeHtml(task.category_name)}</span>`
-    : "";
+  const categoryBadge = renderCategoryBadge(task.category_name, task.category_color);
+
+  const priorityBadge = `<span class="badge badge-priority badge-priority-${escapeHtml(task.priority)}">${priorityLabel(task.priority)}</span>`;
+
+  const dueInfo = formatDueDate(task.due_date, task.completed);
 
   const progressPct =
     task.subtasks_total > 0
@@ -63,14 +139,19 @@ function renderTaskItem(task) {
       : null;
 
   li.innerHTML = `
-    <input type="checkbox" ${task.completed ? "checked" : ""} data-action="toggle" data-id="${task.id}" />
+    <input type="checkbox" class="task-checkbox" ${task.completed ? "checked" : ""} data-action="toggle" data-id="${task.id}" aria-label="Completar ${escapeHtml(task.title)}" />
     <div class="task-content">
       <div class="task-title-row">
         <span class="task-title">${escapeHtml(task.title)}</span>
-        ${categoryBadge}
+        <div class="task-badges">
+          ${priorityBadge}
+          ${categoryBadge}
+        </div>
       </div>
       ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ""}
-      ${meta ? `<div class="task-meta">${escapeHtml(meta)}</div>` : ""}
+      <div class="task-meta">
+        ${dueInfo ? `<span class="task-due ${dueInfo.className}">${dueInfo.text}</span>` : ""}
+      </div>
       ${
         progressPct !== null
           ? `
@@ -83,24 +164,102 @@ function renderTaskItem(task) {
         ${task.subtasks.map(renderSubtaskItem).join("")}
       </ul>
       <form class="subtask-form" data-task-id="${task.id}">
-        <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
+        <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" aria-label="Nueva subtarea" />
         <button type="submit">+</button>
       </form>
     </div>
     <div class="task-actions">
-      <button class="delete" data-action="delete" data-id="${task.id}">Eliminar</button>
+      <button class="action-btn delete" data-action="delete" data-id="${task.id}" aria-label="Eliminar tarea" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>
+      </button>
     </div>
   `;
 
   return li;
 }
 
+function priorityLabel(priority) {
+  switch (priority) {
+    case "high":
+      return "Urgent";
+    case "medium":
+      return "Normal";
+    case "low":
+      return "Low";
+    default:
+      return priority;
+  }
+}
+
+function renderCategoryBadge(name, color) {
+  if (!name) return "";
+  const safeColor = sanitizeHexColor(color) || "#6b7280";
+  const bg = hexToRgba(safeColor, 0.13);
+  return `<span class="badge badge-category" style="background:${bg};color:${safeColor}">${escapeHtml(name)}</span>`;
+}
+
+function sanitizeHexColor(color) {
+  if (typeof color !== "string") return null;
+  const hex = color.trim();
+  if (/^#[0-9A-Fa-f]{6}$/.test(hex)) return hex.toLowerCase();
+  if (/^#[0-9A-Fa-f]{3}$/.test(hex)) {
+    const r = hex[1];
+    const g = hex[2];
+    const b = hex[3];
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  return null;
+}
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function formatDueDate(dueDate, completed) {
+  if (!dueDate) return null;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(dueDate + "T00:00:00");
+  due.setHours(0, 0, 0, 0);
+
+  const diffMs = due.getTime() - today.getTime();
+  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+  let className = "";
+  let text = "";
+
+  if (diffDays === 0) {
+    className = "is-today";
+    text = "Today";
+  } else if (diffDays === 1) {
+    text = "Tomorrow";
+  } else if (diffDays === -1) {
+    className = "is-overdue";
+    text = "Yesterday";
+  } else if (diffDays < -1) {
+    className = completed ? "" : "is-overdue";
+    text = formatShortDate(due);
+  } else {
+    text = formatShortDate(due);
+  }
+
+  return { text, className };
+}
+
+function formatShortDate(date) {
+  return date.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+}
+
 function renderSubtaskItem(subtask) {
   return `
     <li class="subtask-item ${subtask.completed ? "completed" : ""}">
-      <input type="checkbox" ${subtask.completed ? "checked" : ""} data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}" />
+      <input type="checkbox" ${subtask.completed ? "checked" : ""} data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}" aria-label="Completar subtarea" />
       <span>${escapeHtml(subtask.title)}</span>
-      <button data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}">×</button>
+      <button data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}" aria-label="Eliminar subtarea" type="button">×</button>
     </li>
   `;
 }
@@ -111,11 +270,30 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-const submitButton = form.querySelector('button[type="submit"]');
-const submitButtonDefaultText = submitButton.textContent;
+function setLoading(isLoading) {
+  submitButton.disabled = isLoading;
+  if (isLoading) {
+    submitButton.classList.add("is-loading");
+    submitButton.textContent = "Adding...";
+  } else {
+    submitButton.classList.remove("is-loading");
+    submitButton.innerHTML = submitButtonDefaultHTML;
+  }
+}
+
+function showFormError(message) {
+  formError.textContent = message;
+  formError.hidden = false;
+}
+
+function clearFormError() {
+  formError.textContent = "";
+  formError.hidden = true;
+}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  clearFormError();
 
   const title = document.getElementById("title").value;
   const description = document.getElementById("description").value;
@@ -123,12 +301,10 @@ form.addEventListener("submit", async (e) => {
   const due_date = document.getElementById("due_date").value || null;
   const category_id = categorySelect.value || null;
 
-  submitButton.disabled = true;
-  submitButton.classList.add("is-loading");
-  submitButton.textContent = "Agregando...";
+  setLoading(true);
 
   try {
-    await fetch(TASKS_URL, {
+    const res = await fetch(TASKS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -140,24 +316,39 @@ form.addEventListener("submit", async (e) => {
       }),
     });
 
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const message = data.error || `Error ${res.status}: no se pudo crear la tarea.`;
+      showFormError(message);
+      return;
+    }
+
     form.reset();
-    await fetchTasks();
+    clearFormError();
+
+    try {
+      await fetchTasks();
+    } catch (refreshErr) {
+      showFormError("La tarea se creó correctamente, pero no se pudo actualizar la lista. Recarga la página para verla.");
+    }
+  } catch (err) {
+    showFormError("No se pudo conectar con el servidor. Intenta de nuevo.");
   } finally {
-    submitButton.disabled = false;
-    submitButton.classList.remove("is-loading");
-    submitButton.textContent = submitButtonDefaultText;
+    setLoading(false);
   }
 });
 
 list.addEventListener("click", async (e) => {
-  const { action, id, taskId, subtaskId } = e.target.dataset;
-  if (!action) return;
+  const trigger = e.target.closest("[data-action]");
+  if (!trigger) return;
+
+  const { action, id, taskId, subtaskId } = trigger.dataset;
 
   if (action === "toggle") {
     await fetch(`${TASKS_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: trigger.checked }),
     });
     await fetchTasks();
   }
@@ -171,7 +362,7 @@ list.addEventListener("click", async (e) => {
     await fetch(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: trigger.checked }),
     });
     await fetchTasks();
   }
@@ -203,7 +394,29 @@ list.addEventListener("submit", async (e) => {
   await fetchTasks();
 });
 
+searchInput.addEventListener("input", (e) => {
+  searchQuery = e.target.value;
+  render();
+});
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    updateFilterUI();
+    render();
+  });
+});
+
+function updateFilterUI() {
+  filterButtons.forEach((btn) => {
+    const isActive = btn.dataset.filter === currentFilter;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
 (async function init() {
   await loadCategories();
+  updateFilterUI();
   await fetchTasks();
 })();
