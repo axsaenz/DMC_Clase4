@@ -3,35 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>TaskExecutive — equipo-2v3</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+  <div class="bg-layer" aria-hidden="true"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="top-nav">
+    <div class="top-nav-brand">
+      <span class="brand-logo">TaskExecutive</span>
+      <span class="brand-team">equipo-2v3</span>
+    </div>
+    <div class="top-nav-tools">
+      <div class="search-wrap">
+        <label for="search" class="visually-hidden">Buscar tareas</label>
+        <input type="search" id="search" class="search-input" placeholder="Buscar tareas..." autocomplete="off" />
       </div>
-    </form>
+      <button type="button" id="filter-toggle" class="icon-btn filter-toggle" aria-label="Mostrar filtros" aria-expanded="false" aria-controls="sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
+  <aside class="sidebar" id="sidebar" aria-label="Filtros de tareas">
+    <nav class="filter-nav" id="filter-nav">
+      <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h13"></path>
+            <path d="M8 12h13"></path>
+            <path d="M8 18h13"></path>
+            <path d="M3 6h.01"></path>
+            <path d="M3 12h.01"></path>
+            <path d="M3 18h.01"></path>
+          </svg>
+        </span>
+        <span>Todas</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="important" aria-pressed="false">
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+        </span>
+        <span>Importantes</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="planned" aria-pressed="false">
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span>Planificadas</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="today" aria-pressed="false">
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </span>
+        <span>Hoy</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </span>
+        <span>Completadas</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="workspace">
+    <div class="glass-panel">
+      <header class="dashboard-header">
+        <div class="dashboard-title-group">
+          <h1>Enfoque diario</h1>
+          <p class="dashboard-subtitle">Organiza tu flujo de trabajo con precisión.</p>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-pending">0</span>
+            <span class="stat-label">Pendientes</span>
+          </div>
+          <div class="stat-card stat-card-done">
+            <span class="stat-value" id="stat-done">0</span>
+            <span class="stat-label">Completadas</span>
+          </div>
+        </div>
+      </header>
+
+      <form id="task-form" class="task-form" aria-label="Crear tarea">
+        <div class="form-row">
+          <div class="form-field col-6">
+            <label for="title">Título</label>
+            <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
+          </div>
+          <div class="form-field col-2">
+            <label for="priority">Prioridad</label>
+            <select id="priority">
+              <option value="low">Baja</option>
+              <option value="medium" selected>Media</option>
+              <option value="high">Alta</option>
+            </select>
+          </div>
+          <div class="form-field col-2">
+            <label for="category_id">Categoría</label>
+            <select id="category_id"></select>
+          </div>
+          <div class="form-field col-2">
+            <label for="due_date">Fecha de vencimiento</label>
+            <input type="date" id="due_date" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field col-10">
+            <label for="description">Descripción (opcional)</label>
+            <textarea id="description" placeholder="Agregar detalles adicionales..."></textarea>
+          </div>
+          <div class="form-field col-2 form-field-submit">
+            <label class="visually-hidden" for="task-submit">Agregar tarea</label>
+            <button type="submit" id="task-submit">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Agregar</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <ul id="task-list" class="task-list"></ul>
+
+      <div class="keyboard-hint">
+        <span class="kbd" aria-hidden="true">⌘</span>
+        <span class="kbd-label">Presiona Cmd/Ctrl + N para enfocar el título</span>
+      </div>
+    </div>
+
+    <!-- Atmospheric glows matching the executive glass aesthetic -->
+    <div class="glow glow-top" aria-hidden="true"></div>
+    <div class="glow glow-bottom" aria-hidden="true"></div>
   </main>
 
   <script src="app.js"></script>
