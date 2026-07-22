@@ -1,32 +1,36 @@
-# Agent guidance for dmc-ex-1-todo
+# AGENTS.md — dmc-ex-1-todo
 
-This repo is a Node.js/Express to-do app with a vanilla-JS frontend and SQLite persistence.
+## Install / run
 
-## Install and run
+```bash
+npm install
+npm start          # node src/server.js
+npm run dev        # node --watch src/server.js
+```
 
-- Install dependencies: `npm install`
-- Production start: `npm start` (runs `node src/server.js`)
-- Watch mode: `npm run dev` (runs `node --watch src/server.js`)
+- `package.json` has no `lint`, `test`, `typecheck`, `build`, or `codegen` scripts.
+- No root repository config for linting, testing, typechecking, building, or code generation was found by inventory.
+- `npm run dev` depends on `node --watch` support; Telegram notifications depend on global `fetch`.
 
-Do not run `npm test`, `npm run lint`, or `npm run typecheck`; none are defined in `package.json`.
+## Entrypoint and boundaries
 
-## Architecture boundaries
+- **Entrypoint:** CommonJS Express app at `src/server.js` (`"main": "src/server.js"`).
+- **Static frontend:** `public/` is served at `/`; `index.html` loads `app.js` and expects `/api/tasks` and `/api/categories`.
+- **API routes:**
+  - `GET/POST /api/categories`
+  - `GET/POST /api/tasks`, `PUT/DELETE /api/tasks/:id`
+  - `POST /api/tasks/:id/subtasks`, `PUT/DELETE /api/tasks/:id/subtasks/:subtaskId`
 
-- Backend entry: `src/server.js`
-- Static frontend: `public/index.html` + `public/app.js` (vanilla JS, no framework)
-- API routes mounted at:
-  - `/api/tasks` → `src/routes/tasks.js`
-  - `/api/categories` → `src/routes/categories.js`
-- Server listens on `process.env.PORT` or defaults to `3000`.
+## SQLite persistence
 
-## Database
+- Database file is `data/todo.db`, created automatically if `data/` does not exist.
+- Schema is initialized at module load in `src/db.js` with `PRAGMA foreign_keys = ON`.
+- Empty `categories` is auto-seeded with `Personal`, `Trabajo`, `Estudio`.
+- `tasks` references `categories` with `ON DELETE SET NULL`; `subtasks` references `tasks` with `ON DELETE CASCADE`.
 
-- `src/db.js` uses `better-sqlite3` and creates `data/todo.db` on first run.
-- Schema creates `categories`, `tasks`, and `subtasks` tables with foreign keys enabled.
-- If `categories` is empty, it seeds Personal, Trabajo, and Estudio.
-- `data/*.db` is gitignored; the DB file is local state, not a source file.
+## Environment and secrets
 
-## Environment variables
-
-- `PORT` (optional): overrides the default port `3000`.
-- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (optional): if both are set, task creation/completion notifications are sent via Telegram; otherwise notifications are silently skipped.
+- `PORT` defaults to `3000` if unset.
+- Optional Telegram variables: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. If either is missing, notifications are silently skipped. If the Telegram API call fails, the app logs a warning and continues.
+- `.env` is ignored by `.gitignore`; create one locally if you need `PORT` or Telegram credentials.
+- Ignored local state: `node_modules/`, `data/*.db`, `.env`, `*.log`.
