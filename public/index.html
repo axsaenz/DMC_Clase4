@@ -3,35 +3,161 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>Daily Focus — equipo2_v5</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span class="brand">TaskExecutive</span>
+      <span class="brand-sub">equipo2_v5</span>
+    </div>
+    <div class="search-wrap">
+      <label for="search" class="visually-hidden">Buscar tareas</label>
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="M21 21l-4.3-4.3"></path>
+      </svg>
+      <input id="search" type="search" autocomplete="off" placeholder="Buscar tareas..." />
+    </div>
+  </header>
+
+  <aside class="side-nav" aria-label="Filtros de tareas">
+    <div class="nav-header">
+      <h2>Espacio de trabajo</h2>
+      <p>Executive Suite</p>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-item" data-filter="all" aria-pressed="true">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 6h11M9 12h11M9 18h11"></path>
+          <circle cx="4" cy="6" r="1"></circle>
+          <circle cx="4" cy="12" r="1"></circle>
+          <circle cx="4" cy="18" r="1"></circle>
+        </svg>
+        <span>Todas</span>
+      </button>
+      <button class="nav-item" data-filter="important" aria-pressed="false">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span>Importantes</span>
+      </button>
+      <button class="nav-item" data-filter="planned" aria-pressed="false">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Planificadas</span>
+      </button>
+      <button class="nav-item" data-filter="completed" aria-pressed="false">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>Completadas</span>
+      </button>
+    </nav>
+  </aside>
+
   <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+    <nav class="mobile-filters" aria-label="Filtros de tareas">
+      <button class="nav-item" data-filter="all" aria-pressed="true">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 6h11M9 12h11M9 18h11"></path>
+          <circle cx="4" cy="6" r="1"></circle>
+          <circle cx="4" cy="12" r="1"></circle>
+          <circle cx="4" cy="18" r="1"></circle>
+        </svg>
+        <span>Todas</span>
+      </button>
+      <button class="nav-item" data-filter="important" aria-pressed="false">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span>Importantes</span>
+      </button>
+      <button class="nav-item" data-filter="planned" aria-pressed="false">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Planificadas</span>
+      </button>
+      <button class="nav-item" data-filter="completed" aria-pressed="false">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>Completadas</span>
+      </button>
+    </nav>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+    <div class="dashboard">
+      <div class="dash-header">
+        <div class="dash-title">
+          <h1>Daily Focus</h1>
+          <p id="dash-subtitle">Organiza tu flujo ejecutivo con precisión.</p>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <span id="stat-pending" class="value">0</span>
+            <span class="label">Pendientes</span>
+          </div>
+          <div class="stat-card">
+            <span id="stat-done" class="value">0</span>
+            <span class="label">Completadas</span>
+          </div>
+        </div>
       </div>
-    </form>
 
-    <ul id="task-list" class="task-list"></ul>
+      <div id="status" class="status-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <form id="task-form" class="task-form">
+        <div class="field field-span-6">
+          <label class="field-label" for="title">Título</label>
+          <input class="field-input" id="title" type="text" placeholder="¿Qué hay que hacer?" required />
+        </div>
+        <div class="field field-span-2">
+          <label class="field-label" for="priority">Prioridad</label>
+          <select class="field-input" id="priority">
+            <option value="low">Baja</option>
+            <option value="medium" selected>Media</option>
+            <option value="high">Alta</option>
+          </select>
+        </div>
+        <div class="field field-span-2">
+          <label class="field-label" for="category_id">Categoría</label>
+          <select class="field-input" id="category_id"></select>
+          <p id="category-status" class="field-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="field field-span-2">
+          <label class="field-label" for="due_date">Vencimiento</label>
+          <input class="field-input" id="due_date" type="date" />
+        </div>
+        <div class="field field-span-10">
+          <label class="field-label" for="description">Descripción (opcional)</label>
+          <input class="field-input" id="description" type="text" placeholder="Agrega detalles adicionales..." />
+        </div>
+        <div class="field field-span-2">
+          <span class="field-label" aria-hidden="true">Acción</span>
+          <button type="submit" class="btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Agregar
+          </button>
+        </div>
+      </form>
+
+      <ul id="task-list" class="task-list"></ul>
+    </div>
   </main>
 
   <script src="app.js"></script>
