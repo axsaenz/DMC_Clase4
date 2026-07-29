@@ -3,36 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>TaskExecutive - equipo2_v5</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
+  <a class="skip-link" href="#dashboard">Saltar al contenido principal</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#dashboard" aria-label="equipo2_v5, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img"><path d="M5 4.5h14v3H5zM5 10.5h9v3H5zM5 16.5h14v3H5z" /></svg>
+        </span>
+        <span class="brand-name">equipo2_v5</span>
+      </a>
+      <nav class="top-nav" aria-label="Navegación secundaria">
+        <button class="top-nav-link is-active" type="button" data-filter="all" aria-pressed="true">Focus</button>
+        <button class="top-nav-link" type="button" data-filter="today" aria-pressed="false">Today</button>
+        <button class="top-nav-link" type="button" data-filter="planned" aria-pressed="false">Calendar</button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-button" type="button" aria-label="Abrir búsqueda" title="Abrir búsqueda" data-focus-search>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8" /><path d="m15.2 15.2 4.3 4.3" /></svg>
+        </button>
+        <span class="profile-avatar" aria-label="Perfil de equipo2_v5">E2</span>
       </div>
     </header>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
-      </div>
-    </form>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Navegación de tareas">
+        <div class="workspace-label">
+          <span class="workspace-kicker">Workspace</span>
+          <strong>Executive Suite</strong>
+        </div>
+        <nav class="sidebar-nav" aria-label="Filtros de tareas">
+          <button class="side-link is-active" type="button" data-filter="all" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>
+            <span>All Tasks</span>
+          </button>
+          <button class="side-link" type="button" data-filter="pending" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2" /></svg>
+            <span>Pending</span>
+          </button>
+          <button class="side-link" type="button" data-filter="planned" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+            <span>Planned</span>
+          </button>
+          <button class="side-link" type="button" data-filter="completed" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="m8.5 12 2.3 2.3 4.8-5" /></svg>
+            <span>Completed</span>
+          </button>
+        </nav>
+      </aside>
 
-    <ul id="task-list" class="task-list"></ul>
-  </main>
+      <main id="dashboard" class="dashboard-shell">
+        <section class="dashboard-panel" aria-labelledby="dashboard-title">
+          <header class="dashboard-header">
+            <div>
+              <p class="eyebrow">Executive Suite / Overview</p>
+              <h1 id="dashboard-title">Daily Focus</h1>
+              <p class="dashboard-subtitle">Revisando tus pendientes para lograr avances concretos.</p>
+            </div>
+            <div class="stats" aria-label="Resumen de tareas">
+              <div class="stat-card stat-card-pending">
+                <span id="stat-pending" class="stat-value">0 pendientes</span>
+                <span class="stat-label">PENDING</span>
+              </div>
+              <div class="stat-card stat-card-done">
+                <span id="stat-done" class="stat-value">0 completadas</span>
+                <span class="stat-label">COMPLETED</span>
+              </div>
+            </div>
+          </header>
+          <p id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true"></p>
+
+          <form id="task-form" class="task-form">
+            <div class="form-heading">
+              <div>
+                <p class="section-kicker">New task</p>
+                <h2>Plan your next move</h2>
+              </div>
+              <span class="shortcut-hint"><kbd>⌘</kbd><kbd>Ctrl</kbd><kbd>N</kbd> para enfocar</span>
+            </div>
+            <div class="form-grid">
+              <div class="field field-title">
+                <label for="title">Título de la tarea</label>
+                <input type="text" id="title" placeholder="¿Qué hay que hacer?" autocomplete="off" required />
+              </div>
+              <div class="field field-priority">
+                <label for="priority">Prioridad</label>
+                <select id="priority">
+                  <option value="low">Baja</option>
+                  <option value="medium" selected>Media</option>
+                  <option value="high">Alta</option>
+                </select>
+              </div>
+              <div class="field field-category">
+                <label for="category_id">Categoría</label>
+                <select id="category_id"></select>
+              </div>
+              <div class="field field-date">
+                <label for="due_date">Fecha límite</label>
+                <input type="date" id="due_date" />
+              </div>
+              <div class="field field-description">
+                <label for="description">Descripción <span>(opcional)</span></label>
+                <textarea id="description" placeholder="Añade contexto o detalles..." rows="2"></textarea>
+              </div>
+              <button class="primary-button" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                <span>Agregar tarea</span>
+              </button>
+            </div>
+          </form>
+
+          <section class="task-section" aria-labelledby="task-section-title">
+            <div class="task-toolbar">
+              <div>
+                <p class="section-kicker">Your agenda</p>
+                <h2 id="task-section-title">Current tasks</h2>
+              </div>
+              <div class="task-tools">
+                <label class="search-field" for="task-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8" /><path d="m15.2 15.2 4.3 4.3" /></svg>
+                  <span class="sr-only">Buscar tareas</span>
+                  <input id="task-search" type="search" placeholder="Buscar tareas..." autocomplete="off" />
+                </label>
+                <div class="filter-tabs" role="group" aria-label="Filtrar tareas">
+                  <button class="filter-tab is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+                  <button class="filter-tab" type="button" data-filter="pending" aria-pressed="false">Pending</button>
+                  <button class="filter-tab" type="button" data-filter="planned" aria-pressed="false">Planned</button>
+                  <button class="filter-tab" type="button" data-filter="completed" aria-pressed="false">Completed</button>
+                </div>
+              </div>
+            </div>
+            <ul id="task-list" class="task-list" tabindex="-1" aria-live="polite"></ul>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
