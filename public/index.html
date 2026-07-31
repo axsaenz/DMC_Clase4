@@ -1,38 +1,119 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>Mi To-Do List - equipo_3v2</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#main-content" aria-label="TaskExecutive home">TaskExecutive</a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <button class="nav-link is-active" type="button" data-filter="focus" aria-current="page">Focus</button>
+        <button class="nav-link" type="button" data-filter="today">Today</button>
+        <button class="nav-link" type="button" data-filter="planned">Calendar</button>
+      </nav>
+      <div class="topbar-tools">
+        <label class="search-field" for="task-search">
+          <span class="icon icon-search" aria-hidden="true"></span>
+          <span class="sr-only">Search tasks</span>
+          <input id="task-search" type="search" placeholder="Search tasks..." autocomplete="off" />
+        </label>
       </div>
     </header>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+    <aside class="sidebar" aria-label="Task views">
+      <div class="workspace-heading">
+        <p class="eyebrow">Workspace</p>
+        <h2>Executive Suite</h2>
       </div>
-    </form>
+      <nav class="sidebar-nav" aria-label="Task filters">
+        <button class="sidebar-link" type="button" data-filter="all">
+          <span class="icon icon-list" aria-hidden="true"></span>
+          <span>All Tasks</span>
+        </button>
+        <button class="sidebar-link" type="button" data-filter="important">
+          <span class="icon icon-star" aria-hidden="true"></span>
+          <span>Important</span>
+        </button>
+        <button class="sidebar-link" type="button" data-filter="planned">
+          <span class="icon icon-calendar" aria-hidden="true"></span>
+          <span>Planned</span>
+        </button>
+        <button class="sidebar-link" type="button" data-filter="completed">
+          <span class="icon icon-check" aria-hidden="true"></span>
+          <span>Completed</span>
+        </button>
+      </nav>
+    </aside>
 
-    <ul id="task-list" class="task-list"></ul>
-  </main>
+    <main id="main-content" class="main-content">
+      <div class="dashboard-panel">
+        <header class="dashboard-header">
+          <div>
+            <p class="eyebrow">Executive task management</p>
+            <h1>Daily Focus</h1>
+            <p class="dashboard-subtitle">Organize your executive workflow with precision.</p>
+          </div>
+          <div class="stats" aria-label="Task statistics">
+            <div class="stat-card stat-card-pending">
+              <span id="stat-pending" class="stat-value" aria-live="polite">0</span>
+              <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-card stat-card-done">
+              <span id="stat-done" class="stat-value" aria-live="polite">0</span>
+              <span class="stat-label">Completed</span>
+            </div>
+          </div>
+        </header>
+
+        <p id="app-status" class="app-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+
+        <form id="task-form" class="task-form">
+          <div class="form-field form-field-title">
+            <label for="title">Task title</label>
+            <input type="text" id="title" placeholder="What needs to be done?" required />
+          </div>
+          <div class="form-field form-field-priority">
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-field form-field-category">
+            <label for="category_id">Category</label>
+            <select id="category_id"></select>
+          </div>
+          <div class="form-field form-field-date">
+            <label for="due_date">Due date</label>
+            <input type="date" id="due_date" />
+          </div>
+          <div class="form-field form-field-description">
+            <label for="description">Description <span>(optional)</span></label>
+            <textarea id="description" placeholder="Add additional details..." rows="1"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="primary-button">
+              <span class="icon icon-plus" aria-hidden="true"></span>
+              <span>Add task</span>
+            </button>
+          </div>
+        </form>
+
+        <section class="task-section" aria-labelledby="task-list-heading">
+          <div class="section-heading">
+            <h2 id="task-list-heading">Your tasks</h2>
+            <p id="active-filter-label">Incomplete tasks</p>
+          </div>
+          <ul id="task-list" class="task-list"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>
