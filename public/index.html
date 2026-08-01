@@ -3,36 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <meta name="theme-color" content="#d9e2ef" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230058bc'/%3E%3Cpath d='M16 33l10 10 22-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>TaskExecutive - equipo_3v3</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
-      </div>
-    </header>
+  <div class="app-background" aria-hidden="true"></div>
+  <div class="app-wash" aria-hidden="true"></div>
 
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">✓</span>
+      <div>
+        <strong class="brand-name">TaskExecutive</strong>
+        <span class="brand-team">equipo_3v3</span>
       </div>
-    </form>
+    </div>
 
-    <ul id="task-list" class="task-list"></ul>
-  </main>
+    <nav class="top-nav" aria-label="Vistas principales">
+      <button class="nav-link is-active" type="button" data-mode="all" aria-pressed="true">Enfoque</button>
+      <button class="nav-link" type="button" data-mode="today" aria-pressed="false">Hoy</button>
+      <button class="nav-link" type="button" data-mode="planned" aria-pressed="false">Calendario</button>
+    </nav>
+
+    <div class="topbar-tools">
+      <label class="search-control">
+        <span class="sr-only">Buscar tareas</span>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="task-search" type="search" placeholder="Buscar tareas..." autocomplete="off" />
+      </label>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="topbar-identity" aria-label="Equipo 3v3">3v3</span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Navegación del espacio de trabajo">
+      <div class="workspace-heading">
+        <span class="eyebrow">Espacio de trabajo</span>
+        <strong>Executive Suite</strong>
+      </div>
+      <div class="sidebar-nav" role="group" aria-label="Filtros de tareas">
+        <button class="sidebar-link is-active" type="button" data-mode="all" aria-pressed="true">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Todas</span>
+        </button>
+        <button class="sidebar-link" type="button" data-mode="important" aria-pressed="false">
+          <span class="nav-icon" aria-hidden="true">☆</span><span>Importantes</span>
+        </button>
+        <button class="sidebar-link" type="button" data-mode="planned" aria-pressed="false">
+          <span class="nav-icon" aria-hidden="true">◷</span><span>Planificadas</span>
+        </button>
+        <button class="sidebar-link" type="button" data-mode="completed" aria-pressed="false">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>Completadas</span>
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        <span class="sidebar-footnote">Gestión clara.<br />Ejecución precisa.</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <section class="main-panel" aria-labelledby="page-heading">
+        <div class="panel-heading">
+          <div class="heading-copy">
+            <span class="eyebrow">Resumen ejecutivo</span>
+            <h1 id="page-heading">Enfoque diario</h1>
+            <p>Organiza lo importante y avanza con precisión.</p>
+          </div>
+          <div class="stats" aria-label="Resumen global de tareas">
+            <div class="stat-card">
+              <span id="stat-pending" class="stat-value">0</span>
+              <span class="stat-label">Pendientes</span>
+            </div>
+            <div class="stat-card stat-card-done">
+              <span id="stat-done" class="stat-value">0</span>
+              <span class="stat-label">Completadas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-toolbar" aria-label="Filtro activo">
+          <span id="active-filter-label" class="filter-context">Todas las tareas</span>
+          <button id="clear-filters" class="clear-filters" type="button" hidden>Limpiar filtros</button>
+        </div>
+
+        <form id="task-form" class="task-form" novalidate>
+          <div class="form-grid">
+            <div class="field field-title">
+              <label for="title">Título de tarea</label>
+              <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
+            </div>
+            <div class="field field-priority">
+              <label for="priority">Prioridad</label>
+              <select id="priority">
+                <option value="low">Baja</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+            <div class="field field-category">
+              <label for="category_id">Categoría</label>
+              <select id="category_id" aria-label="Categoría de la tarea">
+                <option value="">Sin categoría</option>
+              </select>
+            </div>
+            <div class="field field-date">
+              <label for="due_date">Fecha límite</label>
+              <input type="date" id="due_date" />
+            </div>
+            <div class="field field-description">
+              <label for="description">Descripción <span>(opcional)</span></label>
+              <textarea id="description" rows="1" placeholder="Añade detalles adicionales..."></textarea>
+            </div>
+            <div class="field-submit">
+              <button id="submit-task" class="primary-button" type="submit">
+                <span class="button-icon" aria-hidden="true">+</span><span data-role="submit-label">Agregar</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+        <div id="error-message" class="error-message" role="alert" aria-live="assertive" hidden></div>
+
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+          <div class="section-heading">
+            <h2 id="tasks-heading">Tareas</h2>
+            <span id="task-count" class="section-count">0</span>
+          </div>
+          <ul id="task-list" class="task-list" aria-live="polite" aria-busy="false"></ul>
+        </section>
+      </section>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>
