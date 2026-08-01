@@ -6,8 +6,24 @@ const list = document.getElementById("task-list");
 const categorySelect = document.getElementById("category_id");
 const statPending = document.getElementById("stat-pending");
 const statDone = document.getElementById("stat-done");
+const titleInput = document.getElementById("title");
+const searchInput = document.getElementById("task-search");
+const searchForm = document.getElementById("search-form");
+const viewStatus = document.getElementById("view-status");
+const filterControls = document.querySelectorAll("[data-filter]");
 
 let categories = [];
+let currentTasks = [];
+let activeFilter = "all";
+let searchQuery = "";
+
+const FILTER_LABELS = {
+  all: "Todas",
+  important: "Importantes",
+  today: "Hoy",
+  planned: "Planificadas",
+  completed: "Completadas",
+};
 
 async function loadCategories() {
   const res = await fetch(CATEGORIES_URL);
@@ -16,30 +32,74 @@ async function loadCategories() {
   categorySelect.innerHTML =
     '<option value="">Sin categoría</option>' +
     categories
-      .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+      .map((category) => `<option value="${category.id}">${escapeHtml(category.name)}</option>`)
       .join("");
 }
 
 async function fetchTasks() {
   const res = await fetch(TASKS_URL);
-  const tasks = await res.json();
-  renderStats(tasks);
-  renderTasks(tasks);
+  currentTasks = await res.json();
+  renderStats(currentTasks);
+  renderTasks();
 }
 
 function renderStats(tasks) {
-  const pending = tasks.filter((t) => !t.completed).length;
+  const pending = tasks.filter((task) => !task.completed).length;
   const done = tasks.length - pending;
-  statPending.textContent = `${pending} pendiente${pending === 1 ? "" : "s"}`;
-  statDone.textContent = `${done} completada${done === 1 ? "" : "s"}`;
+  statPending.textContent = pending;
+  statDone.textContent = done;
+  statPending.parentElement.setAttribute(
+    "aria-label",
+    `${pending} tarea${pending === 1 ? " pendiente" : "s pendientes"}`,
+  );
+  statDone.parentElement.setAttribute(
+    "aria-label",
+    `${done} tarea${done === 1 ? " completada" : "s completadas"}`,
+  );
 }
 
-function renderTasks(tasks) {
+function getLocalDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getVisibleTasks() {
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
+  const today = getLocalDateString();
+
+  return currentTasks.filter((task) => {
+    const matchesFilter = {
+      all: true,
+      important: task.priority === "high",
+      today: task.due_date === today,
+      planned: !task.completed && Boolean(task.due_date),
+      completed: Boolean(task.completed),
+    }[activeFilter];
+
+    if (!matchesFilter) return false;
+    if (!normalizedQuery) return true;
+
+    return [task.title, task.description, task.category_name]
+      .filter(Boolean)
+      .some((value) => String(value).toLocaleLowerCase().includes(normalizedQuery));
+  });
+}
+
+function renderTasks() {
+  const tasks = getVisibleTasks();
   list.innerHTML = "";
+  viewStatus.textContent = searchQuery.trim()
+    ? `${FILTER_LABELS[activeFilter]} · búsqueda`
+    : FILTER_LABELS[activeFilter];
 
   if (tasks.length === 0) {
-    list.innerHTML =
-      '<li class="empty-state">No hay tareas todavía. ¡Agrega una!</li>';
+    const message =
+      currentTasks.length === 0
+        ? "No hay tareas todavía. ¡Agrega una!"
+        : "No hay tareas que coincidan con esta vista.";
+    list.innerHTML = `<li class="empty-state">${message}</li>`;
     return;
   }
 
@@ -50,47 +110,62 @@ function renderTasks(tasks) {
 
 function renderTaskItem(task) {
   const li = document.createElement("li");
-  li.className = `task-item priority-${task.priority} ${task.completed ? "completed" : ""}`;
+  li.className = `task-item priority-${escapeHtml(task.priority)} ${task.completed ? "completed" : ""}`;
 
-  const meta = task.due_date ? `Vence: ${task.due_date}` : "";
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
   const categoryBadge = task.category_name
-    ? `<span class="badge" style="background:${task.category_color}">${escapeHtml(task.category_name)}</span>`
+    ? `<span class="badge" data-category-badge>${escapeHtml(task.category_name)}</span>`
     : "";
-
+  const priorityLabel =
+    task.priority === "high" ? "Alta" : task.priority === "low" ? "Baja" : "Media";
   const progressPct =
     task.subtasks_total > 0
       ? Math.round((task.subtasks_done / task.subtasks_total) * 100)
       : null;
+  const dueMarkup = task.due_date
+    ? `<div class="task-due"><strong>${escapeHtml(task.completed ? "Completada" : "Fecha límite")}</strong><span>${escapeHtml(task.due_date)}</span></div>`
+    : "";
 
   li.innerHTML = `
-    <input type="checkbox" ${task.completed ? "checked" : ""} data-action="toggle" data-id="${task.id}" />
+    <input class="task-check" type="checkbox" ${task.completed ? "checked" : ""}
+      data-action="toggle" data-id="${task.id}"
+      aria-label="${task.completed ? "Reabrir" : "Completar"} tarea: ${escapeHtml(task.title)}" />
     <div class="task-content">
       <div class="task-title-row">
         <span class="task-title">${escapeHtml(task.title)}</span>
+        <span class="priority-badge priority-${escapeHtml(task.priority)}">${priorityLabel}</span>
         ${categoryBadge}
       </div>
-      ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ""}
-      ${meta ? `<div class="task-meta">${escapeHtml(meta)}</div>` : ""}
+      ${task.description ? `<p class="task-description">${escapeHtml(task.description)}</p>` : ""}
       ${
         progressPct !== null
-          ? `
-        <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-        <div class="progress-label">${task.subtasks_done}/${task.subtasks_total} subtareas</div>
-      `
+          ? `<div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct}" aria-label="Progreso de subtareas: ${task.subtasks_done} de ${task.subtasks_total} completadas"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+             <div class="progress-label">${task.subtasks_done}/${task.subtasks_total} subtareas</div>`
           : ""
       }
       <ul class="subtask-list" data-task-id="${task.id}">
-        ${task.subtasks.map(renderSubtaskItem).join("")}
+        ${subtasks.map(renderSubtaskItem).join("")}
       </ul>
       <form class="subtask-form" data-task-id="${task.id}">
-        <input type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
-        <button type="submit">+</button>
+        <label class="sr-only" for="subtask-${task.id}">Nueva subtarea</label>
+        <input id="subtask-${task.id}" type="text" placeholder="Agregar subtarea..." data-role="subtask-input" />
+        <button type="submit" aria-label="Agregar subtarea">＋</button>
       </form>
     </div>
-    <div class="task-actions">
-      <button class="delete" data-action="delete" data-id="${task.id}">Eliminar</button>
+    <div class="task-side">
+      ${dueMarkup}
+      <div class="task-actions">
+        <button type="button" data-action="delete" data-id="${task.id}" aria-label="Eliminar tarea: ${escapeHtml(task.title)}">
+          <span class="delete-icon" aria-hidden="true">×</span>
+        </button>
+      </div>
     </div>
   `;
+
+  const categoryBadgeElement = li.querySelector("[data-category-badge]");
+  if (categoryBadgeElement) {
+    categoryBadgeElement.style.backgroundColor = getSafeCategoryColor(task.category_color);
+  }
 
   return li;
 }
@@ -98,26 +173,42 @@ function renderTaskItem(task) {
 function renderSubtaskItem(subtask) {
   return `
     <li class="subtask-item ${subtask.completed ? "completed" : ""}">
-      <input type="checkbox" ${subtask.completed ? "checked" : ""} data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}" />
+      <input class="subtask-check" type="checkbox" ${subtask.completed ? "checked" : ""}
+        data-action="toggle-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}"
+        aria-label="${subtask.completed ? "Reabrir" : "Completar"} subtarea: ${escapeHtml(subtask.title)}" />
       <span>${escapeHtml(subtask.title)}</span>
-      <button data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}">×</button>
+      <button type="button" data-action="delete-subtask" data-task-id="${subtask.task_id}" data-subtask-id="${subtask.id}"
+        aria-label="Eliminar subtarea: ${escapeHtml(subtask.title)}">×</button>
     </li>
   `;
 }
 
+function getSafeCategoryColor(color) {
+  return /^#[\da-f]{3,8}$/i.test(color || "") ? color : "#717786";
+}
+
 function escapeHtml(str) {
   const div = document.createElement("div");
-  div.textContent = str;
+  div.textContent = str == null ? "" : String(str);
   return div.innerHTML;
 }
 
+function setActiveFilter(filter) {
+  activeFilter = filter;
+  filterControls.forEach((control) => {
+    const isActive = control.dataset.filter === filter;
+    control.classList.toggle("is-active", isActive);
+    control.setAttribute("aria-pressed", String(isActive));
+  });
+  renderTasks();
+}
+
 const submitButton = form.querySelector('button[type="submit"]');
-const submitButtonDefaultText = submitButton.textContent;
+const submitButtonDefaultText = submitButton.querySelector("span:last-child").textContent;
 
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-  const title = document.getElementById("title").value;
   const description = document.getElementById("description").value;
   const priority = document.getElementById("priority").value;
   const due_date = document.getElementById("due_date").value || null;
@@ -125,14 +216,14 @@ form.addEventListener("submit", async (e) => {
 
   submitButton.disabled = true;
   submitButton.classList.add("is-loading");
-  submitButton.textContent = "Agregando...";
+  submitButton.querySelector("span:last-child").textContent = "Agregando...";
 
   try {
     await fetch(TASKS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        title,
+        title: titleInput.value,
         description,
         priority,
         due_date,
@@ -145,19 +236,35 @@ form.addEventListener("submit", async (e) => {
   } finally {
     submitButton.disabled = false;
     submitButton.classList.remove("is-loading");
-    submitButton.textContent = submitButtonDefaultText;
+    submitButton.querySelector("span:last-child").textContent = submitButtonDefaultText;
   }
 });
 
-list.addEventListener("click", async (e) => {
-  const { action, id, taskId, subtaskId } = e.target.dataset;
-  if (!action) return;
+filterControls.forEach((control) => {
+  control.addEventListener("click", () => setActiveFilter(control.dataset.filter));
+});
+
+searchInput.addEventListener("input", (event) => {
+  searchQuery = event.target.value;
+  renderTasks();
+});
+
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  renderTasks();
+});
+
+list.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-action]");
+  if (!control) return;
+
+  const { action, id, taskId, subtaskId } = control.dataset;
 
   if (action === "toggle") {
     await fetch(`${TASKS_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: control.checked }),
     });
     await fetchTasks();
   }
@@ -171,25 +278,23 @@ list.addEventListener("click", async (e) => {
     await fetch(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: e.target.checked }),
+      body: JSON.stringify({ completed: control.checked }),
     });
     await fetchTasks();
   }
 
   if (action === "delete-subtask") {
-    await fetch(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
-      method: "DELETE",
-    });
+    await fetch(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, { method: "DELETE" });
     await fetchTasks();
   }
 });
 
-list.addEventListener("submit", async (e) => {
-  if (!e.target.classList.contains("subtask-form")) return;
-  e.preventDefault();
+list.addEventListener("submit", async (event) => {
+  if (!event.target.classList.contains("subtask-form")) return;
+  event.preventDefault();
 
-  const taskId = e.target.dataset.taskId;
-  const input = e.target.querySelector('[data-role="subtask-input"]');
+  const taskId = event.target.dataset.taskId;
+  const input = event.target.querySelector('[data-role="subtask-input"]');
   const title = input.value.trim();
 
   if (!title) return;
@@ -201,6 +306,13 @@ list.addEventListener("submit", async (e) => {
   });
 
   await fetchTasks();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "n") return;
+  event.preventDefault();
+  titleInput.scrollIntoView({ behavior: "smooth", block: "center" });
+  titleInput.focus({ preventScroll: true });
 });
 
 (async function init() {

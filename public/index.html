@@ -3,36 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi To-Do List</title>
+  <title>TaskExecutive — equipo_3v4</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Mi To-Do List</h1>
-      <div class="stats">
-        <span id="stat-pending" class="stat">0 pendientes</span>
-        <span id="stat-done" class="stat stat-done">0 completadas</span>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-lockup">
+        <span class="brand-name">TaskExecutive</span>
+        <span class="brand-team">equipo_3v4</span>
       </div>
-    </header>
-
-    <form id="task-form" class="task-form">
-      <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
-      <textarea id="description" placeholder="Descripción (opcional)"></textarea>
-      <div class="task-form-row">
-        <select id="category_id"></select>
-        <select id="priority">
-          <option value="low">Baja</option>
-          <option value="medium" selected>Media</option>
-          <option value="high">Alta</option>
-        </select>
-        <input type="date" id="due_date" />
-        <button type="submit">Agregar</button>
-      </div>
+      <nav class="top-nav" aria-label="Vistas principales">
+        <button type="button" class="nav-control is-active" data-filter="all" aria-pressed="true">
+          Enfoque
+        </button>
+        <button type="button" class="nav-control" data-filter="today" aria-pressed="false">
+          Hoy
+        </button>
+        <button type="button" class="nav-control" data-filter="planned" aria-pressed="false">
+          Calendario
+        </button>
+      </nav>
+    </div>
+    <form id="search-form" class="search-form" role="search">
+      <label class="sr-only" for="task-search">Buscar tareas</label>
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="task-search" type="search" placeholder="Buscar tareas..." autocomplete="off" />
     </form>
+  </header>
 
-    <ul id="task-list" class="task-list"></ul>
-  </main>
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="Filtros de tareas">
+      <div class="workspace-intro">
+        <h2>Espacio de trabajo</h2>
+        <p>Suite ejecutiva</p>
+      </div>
+      <nav class="filter-nav" aria-label="Filtros">
+        <button type="button" class="filter-control is-active" data-filter="all" aria-pressed="true">
+          <span class="control-icon" aria-hidden="true">☷</span>
+          <span>Todas las tareas</span>
+        </button>
+        <button type="button" class="filter-control" data-filter="important" aria-pressed="false">
+          <span class="control-icon" aria-hidden="true">☆</span>
+          <span>Importantes</span>
+        </button>
+        <button type="button" class="filter-control" data-filter="planned" aria-pressed="false">
+          <span class="control-icon" aria-hidden="true">◷</span>
+          <span>Planificadas</span>
+        </button>
+        <button type="button" class="filter-control" data-filter="completed" aria-pressed="false">
+          <span class="control-icon" aria-hidden="true">✓</span>
+          <span>Completadas</span>
+        </button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Equipo local</span>
+      </div>
+    </aside>
+
+    <main class="workspace-main">
+      <div class="main-panel">
+        <section class="focus-header" aria-labelledby="focus-title">
+          <div>
+            <p class="eyebrow">EJECUCIÓN DIARIA</p>
+            <h1 id="focus-title">Enfoque diario</h1>
+            <p class="focus-subtitle">Organiza tu flujo de trabajo ejecutivo con precisión.</p>
+          </div>
+          <div class="stats" aria-label="Resumen global de tareas">
+            <div class="stat-card stat-pending-card">
+              <span id="stat-pending" class="stat-value">0</span>
+              <span class="stat-label">Pendientes</span>
+            </div>
+            <div class="stat-card stat-done-card">
+              <span id="stat-done" class="stat-value">0</span>
+              <span class="stat-label">Completadas</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="task-composer" aria-labelledby="composer-title">
+          <h2 id="composer-title" class="sr-only">Agregar tarea</h2>
+          <form id="task-form" class="task-form">
+            <div class="form-field field-title">
+              <label for="title">Título de la tarea</label>
+              <input type="text" id="title" placeholder="¿Qué hay que hacer?" required />
+            </div>
+            <div class="form-field field-priority">
+              <label for="priority">Prioridad</label>
+              <select id="priority">
+                <option value="low">Baja</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+            <div class="form-field field-category">
+              <label for="category_id">Categoría</label>
+              <select id="category_id"></select>
+            </div>
+            <div class="form-field field-due-date">
+              <label for="due_date">Fecha límite</label>
+              <input type="date" id="due_date" />
+            </div>
+            <div class="form-field field-description">
+              <label for="description">Descripción <span>(opcional)</span></label>
+              <textarea id="description" placeholder="Añade detalles adicionales..."></textarea>
+            </div>
+            <div class="form-submit">
+              <button type="submit" class="primary-button">
+                <span class="button-icon" aria-hidden="true">＋</span>
+                <span>Agregar</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="task-section" aria-labelledby="task-list-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LISTA DE TRABAJO</p>
+              <h2 id="task-list-title">Tus tareas</h2>
+            </div>
+            <span id="view-status" class="view-status">Todas</span>
+          </div>
+          <ul id="task-list" class="task-list" aria-live="polite"></ul>
+        </section>
+
+        <p class="shortcut-hint"><kbd>⌘</kbd><kbd>Ctrl</kbd> + <kbd>N</kbd> para enfocar una nueva tarea</p>
+      </div>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>
